@@ -55,8 +55,563 @@ const COACHING = {
   whatsapp: "01913314303",
   bkash: "01956126878",      // বিকাশ নম্বর (Send Money)
   nagad: "01956126878",      // নগদ নম্বর (Send Money)
-  batches: ["HSC'27", "HSC'28", "SSC'27", "SSC'28"]   // হাজিরা ও আইডি কার্ডের ব্যাচ
+  batches: ["HSC'27", "HSC'28", "SSC'27", "SSC'28", "SSC'29"]   // হাজিরা ও আইডি কার্ডের ব্যাচ
 };
+</script>
+<script>
+/* ================================================================
+   🎓 প্রোগ্রাম (রিভিশন / মডেল টেস্ট) • ✍️ অফলাইন ভর্তি • 🖨️ ভর্তি ফর্ম
+   (২০২৬-১১-৩০ — program.sql)
+   ================================================================ */
+let PROGS = null, PUBPROG = null, MYPROG = [], PRV = {id:null, f:"all", q:"", list:[]};
+/* ব্যাচের তালিকা অ্যাডমিন থেকে বদলানো যায় (site_settings 'batches') — ফোনে জমা রাখা কপি দিয়ে সাথে সাথে শুরু */
+try{ const _b = JSON.parse(localStorage.getItem("bn_batches") || "null"); if(Array.isArray(_b) && _b.length) COACHING.batches.splice(0, COACHING.batches.length, ..._b); }catch(e){}
+async function syncBatches(){
+  try{ const l = await rpc("batches_get"); if(Array.isArray(l) && l.length){ COACHING.batches.splice(0, COACHING.batches.length, ...l); store.set("bn_batches", JSON.stringify(l)); } }catch(e){}
+  return COACHING.batches;
+}
+const ST_BN = {active:"✅ ভর্তি", pending:"⏳ অপেক্ষায়", cancelled:"❌ বাতিল"};
+async function loadProgs(force){
+  if(!PROGS || force){ try{ PROGS = await rpc("prog_admin_list",{p_token:TOKEN}); }catch(e){ PROGS = PROGS || []; } }
+  return PROGS;
+}
+async function loadPubProgs(force){
+  if(!PUBPROG || force){ try{ PUBPROG = await rpc("prog_public"); }catch(e){ PUBPROG = PUBPROG || []; } }
+  return PUBPROG;
+}
+const progGroups = () => (PROGS||[]).map(p => p.grp);
+const allBatches = () => [...COACHING.batches, ...progGroups().filter(g => !COACHING.batches.includes(g))];
+const isProgGrp = b => progGroups().includes(b);
+const progOpt = (p, k) => ((p && p.options) || []).find(o => o.k === k) || null;
+const progById = (list, id) => (list||[]).find(p => String(p.id) === String(id));
+function instLines(o){ return (o.inst||[]).map(i => `${esc(i.label||"কিস্তি")}: <b>${tk(i.amount)}</b>${i.due?" — "+fmtDate(i.due)+"-এর মধ্যে":""}`).join("<br>"); }
+function optPick(p, sel, name){
+  return `<div class="popts" data-n="${esc(name)}">${(p.options||[]).map(o => `<button type="button" class="popt ${o.k===sel?"on":""}" data-k="${esc(o.k)}">
+    <span class="pl"><b>${esc(o.label)}</b>${o.sub?`<small>${esc(o.sub)}</small>`:""}${(o.inst||[]).length>1?`<small class="pi">${bnNum((o.inst||[]).length)} কিস্তিতে দেওয়া যায়</small>`:""}</span>
+    <span class="pp">${o.old?`<s>${tk(o.old)}</s>`:""}<b>${tk(o.price)}</b></span></button>`).join("")}</div>`;
+}
+function bindOptPick(root, cb){
+  root.querySelectorAll(".popts").forEach(w => w.querySelectorAll(".popt").forEach(b => b.onclick = () => {
+    const on = !b.classList.contains("on") || w.dataset.req;
+    w.querySelectorAll(".popt").forEach(x => x.classList.remove("on")); if(on) b.classList.add("on");
+    cb && cb(w.dataset.n, on ? b.dataset.k : null); }));
+}
+const pickedOpt = (root, name) => { const b = root.querySelector(`.popts[data-n="${name}"] .popt.on`); return b ? b.dataset.k : null; };
+function finLine(f){
+  if(!f) return "";
+  return `<div class="pfin"><span>মোট <b>${tk(f.price)}</b></span><span>দিয়েছে <b style="color:var(--g3)">${tk(f.paid)}</b></span><span>বাকি <b style="color:${f.due>0?"var(--red)":"var(--g3)"}">${tk(f.due)}</b></span></div>
+    ${f.due_now>0?`<div style="color:var(--red);font-weight:700;font-size:13.5px;margin-top:4px">এখন দিতে হবে ${tk(f.due_now)}</div>`:f.next_due&&f.due>0?`<div class="muted" style="font-size:13px;margin-top:4px">পরের কিস্তি ${tk(f.next_amt)} — ${fmtDate(f.next_due)}-এর মধ্যে</div>`:""}`;
+}
+
+/* ---------------- পাবলিক হোম পেজে প্রোগ্রামের কার্ড ---------------- */
+async function homeProgCards(){
+  const el = $("#homeProg"); if(!el) return;
+  const list = (await loadPubProgs()).filter(p => p.open);
+  el.innerHTML = list.map(p => `<div class="card pcard">
+    <div class="pc-top"><span class="chip" style="background:#f2b632;color:#0b3d2e">🎓 ভর্তি চলছে</span>${p.starts_on?`<span class="muted" style="font-size:12.5px">ক্লাস শুরু ${fmtDate(p.starts_on)}</span>`:""}</div>
+    <h3 style="margin:8px 0 4px">${esc(p.title)}</h3>${p.descr?`<div class="muted" style="font-size:14px;line-height:1.55">${esc(p.descr)}</div>`:""}
+    <div class="popts" style="margin-top:10px">${(p.options||[]).map(o => `<div class="popt" style="cursor:default"><span class="pl"><b>${esc(o.label)}</b>${o.sub?`<small>${esc(o.sub)}</small>`:""}${(o.inst||[]).length>1?`<small class="pi">${bnNum(o.inst.length)} কিস্তিতে দেওয়া যায়</small>`:""}</span>
+      <span class="pp">${o.old?`<s>${tk(o.old)}</s>`:""}<b>${tk(o.price)}</b></span></div>`).join("")}</div>
+    <button class="btn orange" onclick="admitOnline(${p.id})">📝 অনলাইনে ভর্তির আবেদন</button>
+    <div class="hint" style="text-align:center">আগে থেকেই BIO NERDS-এর স্টুডেন্ট? <a href="#" onclick="show('loginView');return false">লগইন করে</a> পোর্টাল থেকেই ভর্তি হও।</div></div>`).join("");
+}
+
+/* ---------------- স্টুডেন্ট পোর্টাল: আমার প্রোগ্রাম ---------------- */
+async function stuProgCard(){
+  const el = $("#progCard"); if(!el) return;
+  try{ MYPROG = await rpc("prog_my",{p_token:TOKEN}); }catch(e){ return; }
+  el.innerHTML = MYPROG.map(p => {
+    const m = p.me, reqs = (p.requests||[]).filter(r => r.status==="pending" || Date.now()-new Date(r.decided_at||r.created_at) < 14*864e5);
+    const reqHtml = reqs.map(r => `<div style="margin-top:8px;padding:8px 12px;border-radius:12px;background:${r.status==="pending"?"#fff8e6":"#fdeaea"}">
+      <b>${r.status==="pending"?"⏳ টাকা যাচাই চলছে":"❌ জমা বাতিল হয়েছে — কোচিংয়ে যোগাযোগ করো"}</b>
+      <div class="muted" style="font-size:13px">${METHOD[r.method]||r.method} ${tk(r.amount)} • TrxID ${esc(r.trx_id)}</div></div>`).join("");
+    if(!m || m.status === "cancelled") return `<div class="card pcard">
+      <div class="pc-top"><span class="chip" style="background:#f2b632;color:#0b3d2e">🎓 নতুন প্রোগ্রাম</span></div>
+      <h3 style="margin:8px 0 4px">${esc(p.title)}</h3>${p.descr?`<div class="muted" style="font-size:14px;line-height:1.55">${esc(p.descr)}</div>`:""}
+      <button class="btn orange" onclick="stuProgJoin(${p.id})">🎓 এই প্রোগ্রামে ভর্তি হও</button></div>`;
+    return `<div class="card pcard" style="border-left:5px solid ${m.status==="active"?"var(--g3)":"var(--gold)"}">
+      <div class="row between"><b>🎓 ${esc(p.title)}</b><span class="chip ${m.status==="pending"?"warn":""}">${ST_BN[m.status]}</span></div>
+      <div class="muted" style="margin-top:4px">${esc(m.label)}${m.status==="pending"?" — কোচিং নিশ্চিত করলে ভর্তি সম্পূর্ণ হবে":""}</div>
+      ${finLine(m)}${reqHtml}
+      ${m.due>0 && PAY_METHODS().length ? `<button class="btn" style="background:#e2136e" onclick="stuProgPay(${p.id})">📲 বিকাশ/নগদে টাকা দাও</button>` : ""}
+      ${m.status==="active" && m.exam ? `<div class="hint">🎁 প্রোগ্রামের অনলাইন বোনাস পরীক্ষা “📝 পরীক্ষা” ট্যাবে পাবে। রসিদ “আইডি” ট্যাবে।</div>` : m.status==="active" ? `<div class="hint">রসিদ “আইডি” ট্যাবে।</div>` : ""}</div>`;
+  }).join("");
+}
+function stuProgJoin(id){
+  const p = progById(MYPROG, id); if(!p) return;
+  let opt = (p.options.find(o => o.k==="combo") || p.options[0] || {}).k, method = "";
+  const bg = sheet(`<h3>🎓 ${esc(p.title)}</h3><div class="muted">কোনটায় ভর্তি হবে, বেছে নাও:</div>
+    ${optPick(p, opt, "o")}<div id="pjInst" class="hint"></div>
+    ${PAY_METHODS().length ? `<label>টাকা এখন বিকাশ/নগদে দেবে?</label>
+    <div class="mbtn" id="pjM"><button type="button" class="on" data-m="">পরে / কোচিংয়ে দেব</button>${PAY_METHODS().map(m=>`<button type="button" class="${m}" data-m="${m}">${METHOD[m]}</button>`).join("")}</div>
+    <div id="pjPay" class="hidden"><div id="pjNum"></div>
+      <label>কত টাকা পাঠিয়েছ</label><input id="pjAmt" inputmode="numeric">
+      <label>কোন নম্বর থেকে পাঠিয়েছ</label><input id="pjS" inputmode="tel" value="${esc(ME&&ME.phone||"")}">
+      <label>TrxID</label><input id="pjT" autocapitalize="characters" autocomplete="off" placeholder="যেমন 8N7A6XK2QP"></div>` : ""}
+    <button class="btn orange" id="pjGo">✅ ভর্তির আবেদন জমা দাও</button><button class="btn ghost" onclick="closeSheet()">বাতিল</button>`);
+  const paintInst = () => { const o = progOpt(p, opt) || {}; $("#pjInst").innerHTML = (o.inst||[]).length>1 ? instLines(o) : "";
+    if($("#pjAmt")) $("#pjAmt").value = (o.inst&&o.inst[0] ? o.inst[0].amount : o.price) || ""; };
+  bg.querySelector(".popts").dataset.req = 1;
+  bindOptPick(bg, (n,k) => { opt = k; paintInst(); });
+  bg.querySelectorAll("#pjM button").forEach(b => b.onclick = () => { method = b.dataset.m;
+    bg.querySelectorAll("#pjM button").forEach(x => x.classList.toggle("on", x===b));
+    $("#pjPay").classList.toggle("hidden", !method); if(method) $("#pjNum").innerHTML = payNumHtml(method); });
+  paintInst();
+  $("#pjGo").onclick = async () => {
+    const args = {p_token:TOKEN, p_prog:id, p_opt:opt};
+    if(method){
+      Object.assign(args, {p_method:method, p_sender:$("#pjS").value.replace(/[^\d+]/g,""), p_trx:$("#pjT").value.trim().replace(/\s/g,""), p_amount:+$("#pjAmt").value.replace(/[^\d.]/g,"")||0});
+      if(!args.p_amount){ toast("কত টাকা পাঠিয়েছ, লেখো"); return; }
+      if(!/^[A-Za-z0-9]{6,20}$/.test(args.p_trx)){ toast("TrxID ঠিকভাবে লেখো"); return; }
+    }
+    const b = $("#pjGo"); b.disabled = true;
+    try{ await rpc("prog_join", args); closeSheet(); toast("আবেদন জমা হয়েছে ✅ কোচিং নিশ্চিত করবে", 3500); stuProgCard(); }
+    catch(ex){ toast(ex.message, 3500); b.disabled = false; }
+  };
+}
+function stuProgPay(id){
+  const p = progById(MYPROG, id); if(!p || !p.me) return; const m = p.me;
+  let method = PAY_METHODS()[0];
+  const bg = sheet(`<h3>📲 ${esc(p.title)} — টাকা দাও</h3>${finLine(m)}
+    <div class="mbtn" id="ppM" style="margin-top:12px">${PAY_METHODS().map(x=>`<button type="button" class="${x} ${x===method?"on":""}" data-m="${x}">${METHOD[x]}</button>`).join("")}</div>
+    <div id="ppNum"></div>
+    <label>কত টাকা পাঠিয়েছ</label><input id="ppAmt" inputmode="numeric" value="${m.due_now||m.next_amt||m.due||""}">
+    <label>কোন নম্বর থেকে পাঠিয়েছ</label><input id="ppS" inputmode="tel" value="${esc(ME&&ME.phone||"")}">
+    <label>TrxID</label><input id="ppT" autocapitalize="characters" autocomplete="off" placeholder="যেমন 8N7A6XK2QP">
+    <button class="btn" id="ppGo">✅ জমা দাও</button><button class="btn ghost" onclick="closeSheet()">বাতিল</button>
+    <p class="hint">কোচিং থেকে TrxID মিলিয়ে নিশ্চিত করলে রসিদ পাবে।</p>`);
+  const paint = () => $("#ppNum").innerHTML = payNumHtml(method);
+  bg.querySelectorAll("#ppM button").forEach(b => b.onclick = () => { method = b.dataset.m; bg.querySelectorAll("#ppM button").forEach(x => x.classList.toggle("on", x===b)); paint(); });
+  paint();
+  $("#ppGo").onclick = async () => {
+    const amt = +$("#ppAmt").value.replace(/[^\d.]/g,""), trx = $("#ppT").value.trim().replace(/\s/g,"");
+    if(!amt){ toast("কত টাকা পাঠিয়েছ, লেখো"); return; }
+    if(!/^[A-Za-z0-9]{6,20}$/.test(trx)){ toast("TrxID ঠিকভাবে লেখো"); return; }
+    const b = $("#ppGo"); b.disabled = true;
+    try{ await rpc("prog_pay_submit",{p_token:TOKEN,p_prog:id,p_method:method,p_sender:$("#ppS").value.replace(/[^\d+]/g,""),p_trx:trx,p_amount:amt});
+      closeSheet(); toast("জমা হয়েছে ✅ যাচাইয়ের পর রসিদ পাবে", 3500); stuProgCard(); }
+    catch(ex){ toast(ex.message, 3500); b.disabled = false; }
+  };
+}
+
+/* ---------------- অ্যাডমিন: স্টুডেন্ট ট্যাবের উপরের ভর্তি কার্ড ---------------- */
+async function admAdmitTools(){
+  const el = $("#admTools"); if(!el) return;
+  await loadProgs(true);
+  const pend = PROGS.reduce((s,p) => s + (+p.pending||0), 0);
+  el.innerHTML = `<div class="card"><h3>🎓 ভর্তি</h3>
+    <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">
+      <button class="btn sm" onclick="admWalkin()">✍️ অফলাইন ভর্তি (কাগজের ফর্ম থেকে)</button>
+      <button class="btn sm sec" onclick="admProgs()">🎓 প্রোগ্রাম — রিভিশন / মডেল টেস্ট ${pend?`<span class="chip warn">${bnNum(pend)} অপেক্ষায়</span>`:""}</button>
+      <button class="btn sm ghost" onclick="printAdmForm(null)">🖨️ খালি ভর্তি ফর্ম প্রিন্ট</button>
+      <button class="btn sm ghost" onclick="admBatches()">🏷️ ব্যাচের তালিকা</button></div>
+    ${PROGS.filter(p=>p.open).map(p=>`<div class="muted" style="font-size:13px;margin-top:10px">${esc(p.title)}: ✅ ${bnNum(p.active)} জন ভর্তি • আদায় ${tk(p.collected)} / ${tk(p.billed)}</div>`).join("")}</div>`;
+}
+
+/* ---------------- অ্যাডমিন: ব্যাচের তালিকা ---------------- */
+async function admBatches(){
+  window.scrollTo(0,0);
+  $("#admMain").innerHTML = '<div class="spin"></div>';
+  await syncBatches(); try{ STU = await rpc("admin_students",{p_token:TOKEN}); }catch(e){}
+  let L = [...COACHING.batches];
+  const cnt = b => STU.filter(s => s.batch === b).length;
+  const paint = () => {
+    $("#bL").innerHTML = L.map((b,i) => `<div class="row between" style="border-top:1px solid var(--line);padding:10px 0">
+      <div><b style="font-size:17px">${esc(b)}</b><div class="muted" style="font-size:12.5px">${bnNum(cnt(b))} জন স্টুডেন্ট • রোল ${esc(rollPrefix(b)||"")}xxx</div></div>
+      <div style="white-space:nowrap"><button class="btn sm ghost" data-up="${i}" ${i?"":"disabled"}>↑</button> <button class="btn sm ghost" data-dn="${i}" ${i<L.length-1?"":"disabled"}>↓</button> <button class="btn sm danger" data-rm="${i}">🗑</button></div></div>`).join("");
+    document.querySelectorAll("#bL [data-up]").forEach(x => x.onclick = () => { const i = +x.dataset.up; [L[i-1],L[i]] = [L[i],L[i-1]]; paint(); });
+    document.querySelectorAll("#bL [data-dn]").forEach(x => x.onclick = () => { const i = +x.dataset.dn; [L[i+1],L[i]] = [L[i],L[i+1]]; paint(); });
+    document.querySelectorAll("#bL [data-rm]").forEach(x => x.onclick = () => { const b = L[+x.dataset.rm], n = cnt(b);
+      if(!confirm(n ? `${b}-এ এখনো ${n} জন স্টুডেন্ট আছে। তালিকা থেকে সরালে তারা পোর্টালে থাকবে, শুধু হাজিরা/বেতন/ভর্তি ফর্মের ব্যাচের ঘরে ${b} আর দেখাবে না। সরাবে?` : `${b} তালিকা থেকে সরাবে?`)) return;
+      L.splice(+x.dataset.rm, 1); paint(); });
+  };
+  $("#admMain").innerHTML = `<div class="row" style="margin-bottom:10px"><button class="btn sm ghost" onclick="admTab('students')">← স্টুডেন্ট</button><b>🏷️ ব্যাচের তালিকা</b></div>
+    <div class="card"><div class="muted" style="font-size:13.5px">এই তালিকাই হাজিরা, বেতন, আইডি কার্ড, অনলাইন ও অফলাইন ভর্তি ফর্ম, পরীক্ষা — সব জায়গায় ব্যবহার হয়। নতুন বছর এলে নতুন ব্যাচ যোগ করো, শেষ হয়ে যাওয়া ব্যাচ সরিয়ে দাও।</div>
+      <div id="bL"></div>
+      <label>➕ নতুন ব্যাচ</label><div class="row" style="gap:8px"><input id="bNew" placeholder="যেমন HSC'29 বা SSC'30" autocapitalize="characters"><button class="btn sm" style="height:48px" id="bAdd">যোগ</button></div>
+      <div class="hint">লেখার নিয়ম: HSC বা SSC, তারপর ' আর সালের শেষ দুই অঙ্ক — যেমন HSC'29, SSC'30। রোল নিজে থেকে এভাবে হবে: HSC'29 → 29001, SSC'30 → 130001।</div>
+      <button class="btn" id="bSave">💾 তালিকা সেভ করো</button><div id="bMsg"></div></div>`;
+  paint();
+  $("#bAdd").onclick = () => { let v = $("#bNew").value.trim().replace(/[‘’`´]/g,"'").replace(/\s+/g,"").toUpperCase();
+    const m = v.match(/^(HSC|SSC)'?(\d{2})$/); if(!m){ toast("এভাবে লেখো: HSC'29 বা SSC'30"); return; }
+    v = m[1]+"'"+m[2]; if(L.includes(v)){ toast("এটা আগেই আছে"); return; } L.push(v); $("#bNew").value = ""; paint(); };
+  $("#bSave").onclick = async () => {
+    try{ const r = await rpc("admin_batches_save",{p_token:TOKEN,p_list:L}); COACHING.batches.splice(0, COACHING.batches.length, ...r); store.set("bn_batches", JSON.stringify(r));
+      $("#bMsg").innerHTML = '<div class="ok">✅ সেভ হয়েছে — সব জায়গায় নতুন তালিকা দেখাবে।</div>'; }
+    catch(ex){ $("#bMsg").innerHTML = '<div class="err">'+esc(ex.message)+'</div>'; }
+  };
+}
+
+/* ---------------- অ্যাডমিন: প্রোগ্রামের তালিকা ---------------- */
+async function admProgs(){
+  window.scrollTo(0,0);
+  $("#admMain").innerHTML = `<div class="row" style="margin-bottom:10px"><button class="btn sm ghost" onclick="admTab('students')">← স্টুডেন্ট</button><b>🎓 প্রোগ্রাম</b></div><div id="pgL"><div class="spin"></div></div>`;
+  await loadProgs(true);
+  $("#pgL").innerHTML = PROGS.map(p => { const by = p.by_opt||{};
+    return `<div class="card" style="border-left:5px solid ${p.open?"var(--g3)":"var(--line)"}">
+      <div class="row between"><b style="font-size:17px">${esc(p.title)}</b><span class="chip ${p.open?"":"warn"}">${p.open?"ভর্তি চলছে":"ভর্তি বন্ধ"}${p.visible?"":" • লুকানো"}</span></div>
+      <div class="muted" style="font-size:13px">তালিকা: ${esc(p.grp)}${p.starts_on?` • ${fmtDate(p.starts_on)} – ${fmtDate(p.ends_on)}`:""}</div>
+      <div class="pstat">${(p.options||[]).map(o=>`<div><b>${bnNum(by[o.k]||0)}</b><span>${esc(o.label)}</span></div>`).join("")}</div>
+      <div class="pfin"><span>মোট <b>${tk(p.billed)}</b></span><span>আদায় <b style="color:var(--g3)">${tk(p.collected)}</b></span><span>বাকি <b style="color:var(--red)">${tk(Math.max(0,p.billed-p.collected))}</b></span></div>
+      ${+p.pending?`<div class="chip warn" style="margin-top:8px">⏳ ${bnNum(p.pending)} জনের আবেদন নিশ্চিত করা বাকি</div>`:""}
+      ${+p.pay_pending?`<div class="chip warn" style="margin-top:8px;cursor:pointer" onclick="admTab('fees')">📲 ${bnNum(p.pay_pending)}টা বিকাশ/নগদ জমা যাচাই বাকি → 💳 বেতন ট্যাব</div>`:""}
+      <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:12px">
+        <button class="btn sm" onclick="admProgView(${p.id})">👥 ভর্তি তালিকা ও টাকা</button>
+        <button class="btn sm sec" onclick="admProgEdit(${p.id})">✏️ এডিট</button></div></div>`; }).join("")
+    + `<button class="btn sec" onclick="admProgEdit(null)">➕ নতুন প্রোগ্রাম</button>
+    <p class="hint">প্রোগ্রাম = নির্দিষ্ট সময়ের আলাদা কোর্স (রিভিশন, মডেল টেস্ট, ক্র্যাশ কোর্স)। আগের স্টুডেন্টরা রোল বদলানো ছাড়াই এতে ভর্তি হয়; বাইরের নতুন স্টুডেন্ট নতুন রোল পায় আর তাদের মাসিক বেতন ধরা হয় না।</p>`;
+}
+
+/* প্রোগ্রাম এডিট */
+async function admProgEdit(id){
+  window.scrollTo(0,0);
+  const p = id ? JSON.parse(JSON.stringify(progById(PROGS, id))) : {title:"", grp:"", batch:"", descr:"", open:true, visible:true, options:[
+    {k:"o1", label:"", price:0, att:true, exam:true}]};
+  let pk = []; try{ pk = await pkgAdmLoad(); }catch(e){}
+  const optRow = (o,i) => `<div class="card" style="background:#f8faf9;margin:10px 0 0;padding:12px" data-i="${i}" data-k="${esc(o.k)}">
+    <div class="row between"><b>অপশন ${bnNum(i+1)}</b><button type="button" class="btn sm danger" onclick="this.closest('[data-i]').remove()">🗑</button></div>
+    <label>নাম</label><input class="oL" value="${esc(o.label||"")}" placeholder="যেমন: রিভিশন + টেস্ট">
+    <label>ছোট বিবরণ</label><input class="oS" value="${esc(o.sub||"")}" placeholder="যেমন: ৩০টি লেকচার + ৩০টি পরীক্ষা">
+    <div class="row" style="gap:8px"><div style="flex:1"><label>দাম (৳)</label><input class="oP" inputmode="numeric" value="${esc(o.price??"")}"></div>
+      <div style="flex:1"><label>কাটা দাম (ঐচ্ছিক)</label><input class="oO" inputmode="numeric" value="${esc(o.old||"")}"></div></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" class="oA" style="width:20px;height:20px" ${o.att!==false?"checked":""}> ক্লাস আছে (হাজিরার তালিকায় আসবে)</label>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="oE" style="width:20px;height:20px" ${o.exam!==false?"checked":""}> পরীক্ষা আছে (পরীক্ষার তালিকায় আসবে)</label>
+    <label>কিস্তি (ঐচ্ছিক) — প্রতি লাইনে: <b>টাকা | নাম | শেষ তারিখ</b></label>
+    <textarea class="oI" style="min-height:70px" placeholder="3000 | ১ম কিস্তি — ভর্তির সময়&#10;3000 | ২য় কিস্তি | 2027-02-10">${esc((o.inst||[]).map(x=>[x.amount,x.label||"",x.due||""].filter((v,j)=>j<2||v).join(" | ")).join("\n"))}</textarea></div>`;
+  $("#admMain").innerHTML = `<div class="row" style="margin-bottom:10px"><button class="btn sm ghost" onclick="admProgs()">← প্রোগ্রাম</button><b>${id?"✏️ প্রোগ্রাম এডিট":"➕ নতুন প্রোগ্রাম"}</b></div>
+    <div class="card">
+      <label>প্রোগ্রামের নাম</label><input id="pgT" value="${esc(p.title)}" placeholder="যেমন: HSC'27 Revision & Model Test Programme">
+      <label>তালিকার নাম (হাজিরা, আইডি কার্ড, নতুন স্টুডেন্টের ব্যাচ)</label><input id="pgG" value="${esc(p.grp)}" placeholder="যেমন: HSC'27 Revision">
+      <div class="hint" style="margin-top:4px">HSC/SSC + সাল দিয়ে শুরু করো — নতুন স্টুডেন্টের রোল এখান থেকেই হয় (HSC'27 Revision → 27xxx)।</div>
+      <label>কোন ব্যাচের আগের স্টুডেন্টরা পোর্টাল থেকে ভর্তি হতে পারবে</label>
+      <select id="pgB"><option value="">সব ব্যাচ</option>${COACHING.batches.map(b=>`<option ${b===p.batch?"selected":""}>${esc(b)}</option>`).join("")}</select>
+      <label>বিবরণ</label><textarea id="pgD" style="min-height:90px">${esc(p.descr||"")}</textarea>
+      <div class="row" style="gap:8px"><div style="flex:1"><label>শুরু</label><input type="date" id="pgS" value="${esc(p.starts_on||"")}"></div>
+        <div style="flex:1"><label>শেষ</label><input type="date" id="pgE" value="${esc(p.ends_on||"")}"></div></div>
+      <label>🎁 অনলাইন বোনাস পরীক্ষার প্যাকেজ (ভর্তি হলে নিজে থেকে খুলবে)</label>
+      <select id="pgK"><option value="">নেই</option>${(pk||[]).map(x=>`<option value="${x.id}" ${String(x.id)===String(p.bonus_pkg)?"selected":""}>${esc(x.title)}</option>`).join("")}</select>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:14px"><input type="checkbox" id="pgO" style="width:22px;height:22px" ${p.open?"checked":""}> ভর্তি চলছে</label>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="pgV" style="width:22px;height:22px" ${p.visible?"checked":""}> হোম পেজ ও পোর্টালে দেখাও</label></div>
+    <div class="card"><h3>💰 অপশন ও দাম</h3><div id="pgOpts">${(p.options||[]).map(optRow).join("")}</div>
+      <button type="button" class="btn sec" id="pgAdd">➕ আরেকটা অপশন</button></div>
+    <button class="btn" id="pgSave">💾 সেভ করো</button><div id="pgMsg"></div>`;
+  $("#pgAdd").onclick = () => { const n = document.querySelectorAll("#pgOpts [data-i]").length;
+    $("#pgOpts").insertAdjacentHTML("beforeend", optRow({k:"o"+Date.now().toString(36), label:"", price:0, att:true, exam:true}, n)); };
+  $("#pgSave").onclick = async () => {
+    const opts = [...document.querySelectorAll("#pgOpts [data-i]")].map(r => {
+      const q = s => r.querySelector(s), n = v => +String(v).replace(/[^\d.]/g,"") || 0;
+      const inst = q(".oI").value.split(/\n/).map(l => l.split("|").map(x=>x.trim())).filter(a => n(a[0])>0)
+        .map(a => ({amount:n(a[0]), label:a[1]||"", due:/^\d{4}-\d{2}-\d{2}$/.test(a[2]||"") ? a[2] : null}));
+      const o = {k:r.dataset.k, label:q(".oL").value.trim(), sub:q(".oS").value.trim(), price:n(q(".oP").value), att:q(".oA").checked, exam:q(".oE").checked};
+      if(n(q(".oO").value)) o.old = n(q(".oO").value); if(inst.length) o.inst = inst; return o; });
+    const v = {id, title:$("#pgT").value, grp:$("#pgG").value, batch:$("#pgB").value, descr:$("#pgD").value.trim(),
+      starts_on:$("#pgS").value, ends_on:$("#pgE").value, bonus_pkg:$("#pgK").value, open:$("#pgO").checked, visible:$("#pgV").checked, options:opts};
+    try{ await rpc("prog_admin_save",{p_token:TOKEN,p:v}); PUBPROG = null; toast("সেভ হয়েছে ✅"); admProgs(); }
+    catch(ex){ $("#pgMsg").innerHTML = '<div class="err">'+esc(ex.message)+'</div>'; }
+  };
+}
+
+/* এক প্রোগ্রামের ভর্তি তালিকা */
+async function admProgView(id){
+  window.scrollTo(0,0);
+  if(PRV.id !== id) PRV = {id, f:"all", q:"", list:[]};
+  await loadProgs();
+  const p = progById(PROGS, id) || {options:[]};
+  $("#admMain").innerHTML = `<div class="row" style="margin-bottom:10px"><button class="btn sm ghost" onclick="admProgs()">← প্রোগ্রাম</button><b>👥 ${esc(p.title||"")}</b></div>
+    <div id="pvPend"></div>
+    <div class="card"><h3>➕ ভর্তি করো</h3>
+      <div class="muted" style="font-size:13px">আগে থেকে পোর্টালে আছে (যেমন HSC'27-এর স্টুডেন্ট) — রোল দিয়ে ভর্তি করো। একদম নতুন স্টুডেন্ট হলে <a href="#" onclick="admWalkin(${id});return false">✍️ অফলাইন ভর্তি</a> থেকে করো।</div>
+      <label>রোল</label><input id="peR" inputmode="numeric" list="peRL" placeholder="যেমন 27012"><datalist id="peRL"></datalist><div id="peWho" class="muted" style="font-size:13px;margin-top:4px"></div>
+      <label>অপশন</label>${optPick(p, (progOpt(p,"combo")||p.options[0]||{}).k, "pe")}
+      <div class="row" style="gap:8px"><div style="flex:1"><label>দাম (ছাড় দিলে বদলাও)</label><input id="peP" inputmode="numeric"></div>
+        <div style="flex:1"><label>এখন জমা নিলে (৳)</label><input id="peA" inputmode="numeric"></div></div>
+      <div class="row" style="gap:8px"><div style="flex:1"><label>মাধ্যম</label><select id="peM">${Object.entries(METHOD).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div>
+        <div style="flex:1"><label>তারিখ</label><input type="date" id="peD" value="${todayBD()}"></div></div>
+      <button class="btn" id="peGo">✅ ভর্তি করো</button></div>
+    <div class="card"><div class="tabs" id="pvF">${[["all","সব"],["due","টাকা বাকি"],["now","এখন বাকি"],["pending","অপেক্ষায়"],["cancelled","বাতিল"]].map(([k,v])=>`<button data-f="${k}" class="${PRV.f===k?"on":""}">${v}</button>`).join("")}</div>
+      <input id="pvQ" placeholder="🔍 নাম বা রোল" value="${esc(PRV.q)}"><div id="pvSum" class="muted" style="margin-top:8px"></div><div id="pvL"><div class="spin"></div></div></div>
+    <div class="card"><h3>📋 তালিকা কপি (OMR / হাজিরা খাতার জন্য)</h3>
+      <button class="btn sm sec" onclick="progCopy(${id},'att')">🧑‍🏫 ক্লাসের তালিকা</button> <button class="btn sm sec" onclick="progCopy(${id},'exam')">📝 পরীক্ষার তালিকা</button>
+      <div class="hint">হাজিরা নিতে ✅ হাজিরা ট্যাবে “${esc(p.grp||"")}” বাছো। অফলাইন পরীক্ষার রেজাল্ট দেওয়ার সময় ব্যাচের ঘরে “${esc(p.grp||"")}” লিখো।</div></div>
+    <div class="card" id="pvRem"></div>`;
+  if(!STU.length) try{ STU = await rpc("admin_students",{p_token:TOKEN}); }catch(e){}
+  $("#peRL").innerHTML = STU.map(s=>`<option value="${esc(s.roll)}">${esc(s.name)} • ${esc(s.batch)}</option>`).join("");
+  let opt = pickedOpt(document, "pe");
+  const setP = () => { const o = progOpt(p, opt) || {}; $("#peP").value = o.price||""; $("#peA").value = (o.inst&&o.inst[0] ? o.inst[0].amount : o.price) || ""; };
+  document.querySelector('.popts[data-n="pe"]').dataset.req = 1;
+  bindOptPick(document.querySelector('.popts[data-n="pe"]').parentNode, (n,k) => { if(n==="pe"){ opt = k; setP(); } });
+  setP();
+  $("#peR").oninput = () => { const s = STU.find(x => x.roll === $("#peR").value.trim()); $("#peWho").textContent = s ? `${s.name} • ${s.batch}` : ""; };
+  $("#peGo").onclick = async () => {
+    const roll = $("#peR").value.trim(), n = v => +String(v).replace(/[^\d.]/g,"") || 0;
+    if(!roll){ toast("রোল দাও"); return; }
+    const b = $("#peGo"); b.disabled = true;
+    try{
+      await rpc("prog_admin_enroll",{p_token:TOKEN,p_prog:id,p_roll:roll,p_opt:opt,p_price:n($("#peP").value)||null,p_status:"active"});
+      if(n($("#peA").value)){ const r = await rpc("prog_admin_pay",{p_token:TOKEN,p_prog:id,p_roll:roll,p_amount:n($("#peA").value),p_method:$("#peM").value,p_paid_on:$("#peD").value||todayBD()});
+        PROGS = null; showReceipt(r); return; }
+      toast("ভর্তি হয়েছে ✅"); PROGS = null; await loadProgs(); admProgView(id);
+    }catch(ex){ toast(ex.message, 4000); b.disabled = false; }
+  };
+  document.querySelectorAll("#pvF button").forEach(x => x.onclick = () => { PRV.f = x.dataset.f; document.querySelectorAll("#pvF button").forEach(y => y.classList.toggle("on", y===x)); paintProgList(); });
+  $("#pvQ").oninput = e => { PRV.q = e.target.value; paintProgList(); };
+  try{ PRV.list = await rpc("prog_admin_enrolls",{p_token:TOKEN,p_prog:id}); }catch(ex){ $("#pvL").innerHTML = '<div class="err">'+esc(ex.message)+'</div>'; return; }
+  paintProgList(); paintProgPend(); paintProgRem();
+}
+function paintProgList(){
+  const q = PRV.q.toLowerCase(), L = PRV.list;
+  const f = {all:e=>e.status!=="cancelled", due:e=>e.status==="active"&&e.due>0, now:e=>e.status==="active"&&e.due_now>0, pending:e=>e.status==="pending", cancelled:e=>e.status==="cancelled"}[PRV.f];
+  const list = L.filter(f).filter(e => !q || e.roll.includes(q) || (e.name||"").toLowerCase().includes(q));
+  const act = L.filter(e=>e.status==="active");
+  $("#pvSum").innerHTML = `✅ ${bnNum(act.length)} জন ভর্তি • আদায় <b>${tk(act.reduce((s,e)=>s+ +e.paid,0))}</b> • বাকি <b style="color:var(--red)">${tk(act.reduce((s,e)=>s+ +e.due,0))}</b>`;
+  $("#pvL").innerHTML = list.length ? `<table class="tbl" style="margin-top:8px">${list.map(e=>`<tr style="cursor:pointer" onclick="progStu(${PRV.id},'${esc(e.roll)}')">
+    <td><b>${esc(e.roll)}</b></td><td>${esc(e.name)}<div class="muted" style="font-size:12px">${esc(e.label)}${e.batch!==((progById(PROGS,PRV.id)||{}).grp)?" • "+esc(e.batch):" • নতুন"}${e.req?' • <span style="color:#e2136e">📲 যাচাই বাকি</span>':""}</div></td>
+    <td style="text-align:right;white-space:nowrap">${e.status!=="active"?`<span class="chip ${e.status==="pending"?"warn":""}">${ST_BN[e.status]}</span>`:e.due>0?`<span style="color:var(--red);font-weight:700">${tk(e.due)}</span><div class="muted" style="font-size:11.5px">বাকি</div>`:'<span class="chip">✅ পরিশোধ</span>'}</td></tr>`).join("")}</table>`
+    : '<p class="muted" style="margin-top:10px">কেউ নেই।</p>';
+}
+function paintProgPend(){
+  const L = PRV.list.filter(e => e.status==="pending"); const el = $("#pvPend"); if(!el) return;
+  el.innerHTML = L.length ? `<div class="card" style="border-left:5px solid var(--gold)"><h3>⏳ পোর্টাল থেকে ভর্তির আবেদন (${bnNum(L.length)})</h3>
+    ${L.map(e=>`<div style="border-top:1px solid var(--line);padding:10px 0"><b>${esc(e.name)}</b> <span class="muted">রোল ${esc(e.roll)} • ${esc(e.batch)}</span>
+      <div class="muted" style="font-size:13px">${esc(e.label)} — ${tk(e.price)}${e.req?' • 📲 বিকাশ/নগদে টাকা পাঠিয়েছে (💳 বেতন ট্যাবে নিশ্চিত করলে ভর্তিও নিশ্চিত হবে)':""}</div>
+      <div class="row" style="margin-top:6px"><button class="btn sm" onclick="progSet(${e.prog_id},'${esc(e.roll)}','${esc(e.opt)}','active')">✅ ভর্তি নিশ্চিত</button>
+      <button class="btn sm danger" onclick="progSet(${e.prog_id},'${esc(e.roll)}','${esc(e.opt)}','cancelled')">বাতিল</button></div></div>`).join("")}</div>` : "";
+}
+const PROG_MSG_DEFAULT = "আসসালামু আলাইকুম।\nBIO NERDS থেকে জানানো হচ্ছে, {নাম} (রোল {রোল})-এর {প্রোগ্রাম}-এর {টাকা} টাকা বাকি আছে{তারিখ}।\nঅনুগ্রহ করে পরিশোধ করবেন।\n— BIO NERDS, " + COACHING.whatsapp;
+function paintProgRem(){
+  const el = $("#pvRem"); if(!el) return; const p = progById(PROGS, PRV.id) || {};
+  const L = PRV.list.filter(e => e.status==="active" && e.due_now>0), tpl = store.get("bn_prog_msg") || PROG_MSG_DEFAULT;
+  const msg = e => tpl.replace(/\{নাম\}/g,e.name||"").replace(/\{রোল\}/g,e.roll).replace(/\{প্রোগ্রাম\}/g,p.title||"").replace(/\{টাকা\}/g,tk(e.due_now))
+    .replace(/\{তারিখ\}/g, "");
+  el.innerHTML = `<h3>📲 বাকির রিমাইন্ডার (${bnNum(L.length)} জন)</h3>${L.length?`<div class="muted" style="font-size:13px">যাদের এখনকার কিস্তি/টাকা বাকি। বাবা/মায়ের WhatsApp-এ মেসেজ লেখা থাকবে।</div>
+    <table class="tbl">${L.map(e=>`<tr><td><b>${esc(e.name)}</b><div class="muted" style="font-size:12px">রোল ${esc(e.roll)} • ${tk(e.due_now)}</div></td><td style="text-align:right">${waParentBtns(e, msg(e), "prog|"+PRV.id+"|"+e.roll)}</td></tr>`).join("")}</table>`
+    : '<div class="muted">এখন কারো টাকা বাকি নেই 🎉 (পরের কিস্তির তারিখ এলে এখানে আসবে)</div>'}
+    <details style="margin-top:10px"><summary class="muted">✏️ মেসেজ বদলাও</summary>
+      <textarea id="pvMsg" style="font-family:inherit;min-height:120px">${esc(tpl)}</textarea><div class="hint">{নাম} {রোল} {প্রোগ্রাম} {টাকা}</div>
+      <button class="btn sm" onclick="store.set('bn_prog_msg',$('#pvMsg').value);paintProgRem();toast('সেভ হয়েছে ✅')">সেভ</button></details>`;
+}
+async function progSet(pid, roll, opt, st){
+  if(st==="cancelled" && !confirm("রোল "+roll+"-এর ভর্তি বাতিল করবে?")) return;
+  try{ await rpc("prog_admin_enroll",{p_token:TOKEN,p_prog:pid,p_roll:roll,p_opt:opt,p_status:st}); toast(st==="active"?"ভর্তি নিশ্চিত ✅":"বাতিল করা হয়েছে"); PROGS=null; await loadProgs(); admProgView(pid); refreshBadge(); }
+  catch(ex){ toast(ex.message, 4000); }
+}
+function progCopy(pid, kind){
+  const L = PRV.list.filter(e => e.status==="active" && e[kind]).sort((a,b)=>a.roll.localeCompare(b.roll));
+  copyText(L.map(e => e.roll + "\t" + e.name).join("\n"));
+  toast(bnNum(L.length)+" জনের তালিকা কপি হয়েছে ✅");
+}
+/* এক স্টুডেন্টের প্রোগ্রামের হিসাব */
+async function progStu(pid, roll){
+  const p = progById(PROGS, pid) || {}, e = PRV.list.find(x => x.roll === roll); if(!e) return;
+  let opt = e.opt;
+  const bg = sheet(`<h3>${esc(e.name)}</h3><div class="muted">রোল ${esc(e.roll)} • ${esc(e.batch)} • ${ST_BN[e.status]}</div>${finLine(e)}
+    <div class="sec-title" style="font-size:16px;margin-top:14px">➕ টাকা জমা নাও</div>
+    <div class="row" style="gap:8px"><div style="flex:1"><label>টাকা</label><input id="psA" inputmode="numeric" value="${e.due_now||e.next_amt||e.due||""}"></div>
+      <div style="flex:1"><label>মাধ্যম</label><select id="psM">${Object.entries(METHOD).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div></div>
+    <div class="row" style="gap:8px"><div style="flex:1"><label>তারিখ</label><input type="date" id="psD" value="${todayBD()}"></div>
+      <div style="flex:1"><label>নোট</label><input id="psN" maxlength="80"></div></div>
+    <button class="btn" id="psGo">💾 সেভ ও রসিদ</button>
+    <details style="margin-top:14px"><summary><b>⚙️ অপশন / দাম / বাতিল</b></summary>${optPick(p, opt, "ps")}
+      <label>দাম (ছাড় দিলে বদলাও)</label><input id="psP" inputmode="numeric" value="${e.price}">
+      <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm" id="psSave">💾 সেভ</button>
+      ${e.status!=="cancelled"?`<button class="btn sm danger" id="psCan">ভর্তি বাতিল</button>`:`<button class="btn sm sec" id="psRe">আবার চালু</button>`}</div></details>
+    <div class="row" style="gap:8px;margin-top:14px"><button class="btn sm sec" onclick="closeSheet();goFee('${esc(roll)}')">🧾 সব রসিদ</button><button class="btn sm ghost" onclick="closeSheet();printAdmFormRoll('${esc(roll)}')">🖨️ ভর্তি ফর্ম</button></div>
+    <button class="btn ghost" onclick="closeSheet()">বন্ধ</button>`);
+  bg.querySelector('.popts[data-n="ps"]').dataset.req = 1;
+  bindOptPick(bg, (n,k) => { opt = k; const o = progOpt(p,k); if(o && k!==e.opt) $("#psP").value = o.price; });
+  const n = v => +String(v).replace(/[^\d.]/g,"") || 0;
+  $("#psGo").onclick = async () => {
+    if(!n($("#psA").value)){ toast("টাকার পরিমাণ দাও"); return; }
+    try{ const r = await rpc("prog_admin_pay",{p_token:TOKEN,p_prog:pid,p_roll:roll,p_amount:n($("#psA").value),p_method:$("#psM").value,p_paid_on:$("#psD").value||todayBD(),p_note:$("#psN").value.trim()||null});
+      closeSheet(); PROGS = null; showReceipt(r); }catch(ex){ toast(ex.message, 4000); }
+  };
+  const save = async st => { try{ await rpc("prog_admin_enroll",{p_token:TOKEN,p_prog:pid,p_roll:roll,p_opt:opt,p_price:n($("#psP").value),p_status:st}); closeSheet(); toast("সেভ হয়েছে ✅"); PROGS=null; await loadProgs(); admProgView(pid); }catch(ex){ toast(ex.message, 4000); } };
+  $("#psSave").onclick = () => save(e.status==="cancelled"?"cancelled":"active");
+  if($("#psCan")) $("#psCan").onclick = () => { if(confirm("ভর্তি বাতিল করবে? (জমা টাকার রসিদ থেকে যাবে)")) save("cancelled"); };
+  if($("#psRe")) $("#psRe").onclick = () => save("active");
+}
+
+/* ---------------- ✍️ অফলাইন ভর্তি / পুরো তথ্য এডিট ---------------- */
+const INFO_F = [
+  ["name_bn","নাম (বাংলায়)"],["dob","জন্ম তারিখ","date"],["blood","রক্তের গ্রুপ"],["gender","ছেলে / মেয়ে"],
+  ["whatsapp","WhatsApp নম্বর","tel"],["email","ই-মেইল"],
+  ["father_job","বাবার পেশা"],["mother_job","মায়ের পেশা"],["guardian","অভিভাবক (বাবা-মা না হলে) — নাম ও সম্পর্ক"],["guardian_phone","অভিভাবকের মোবাইল","tel"],
+  ["address","বর্তমান ঠিকানা"],["address_perm","স্থায়ী ঠিকানা"],
+  ["group","বিভাগ"],["prev_exam","আগের ক্লাস / পরীক্ষা (যেমন ৮ম শ্রেণি, ৯ম শ্রেণি, SSC)"],["school","আগের স্কুল / প্রতিষ্ঠান"],["ssc_year","সাল"],["ssc_board","বোর্ড (SSC হলে)"],
+  ["ssc_roll","রোল"],["prev_reg","রেজিস্ট্রেশন নং"],["ssc_gpa","GPA / ফলাফল"],["ssc_marks","মোট নম্বর"],
+  ["prev_coaching","আগে কোন কোচিংয়ে পড়েছে"],["ref","কীভাবে BIO NERDS-এর খোঁজ পেয়েছে"],["note","অন্যান্য / নোট"]];
+const infoIn = (k, lab, type, v) => `<label>${lab}</label><input data-info="${k}" ${type==="date"?'type="date"':type==="tel"?'inputmode="tel" placeholder="01XXXXXXXXX"':""} value="${esc(v||"")}">`;
+async function admWalkin(progId, editRoll){
+  window.scrollTo(0,0);
+  $("#admMain").innerHTML = '<div class="spin"></div>';
+  await loadProgs(); await loadFees().catch(()=>{});
+  let st = null;
+  if(editRoll){ try{ st = await rpc("admin_student_full",{p_token:TOKEN,p_roll:editRoll}); }catch(ex){ $("#admMain").innerHTML = '<div class="err">'+esc(ex.message)+'</div>'; return; } }
+  const I = (st && st.info) || {}, open = PROGS.filter(p => p.open || (st && (st.progs||[]).some(x=>x.prog_id===p.id)));
+  const isG = st && isProgGrp(st.batch);
+  const regB = st ? (isG ? "" : st.batch) : "";
+  const opt = a => a.map(x=>`<option ${x===st?.class_name?"selected":""}>${esc(x)}</option>`).join("");
+  $("#admMain").innerHTML = `<div class="row" style="margin-bottom:10px"><button class="btn sm ghost" onclick="${editRoll?`admTab('students')`:`admTab('students')`}">← স্টুডেন্ট</button><b>${editRoll?"✏️ "+esc(st.name)+" — পুরো তথ্য":"✍️ অফলাইন ভর্তি"}</b></div>
+    ${editRoll?"":`<div class="card ok" style="margin-top:0">কাগজের ভর্তি ফর্ম দেখে পূরণ করো। সেভ করলেই রোল, পাসওয়ার্ড আর টাকার রসিদ তৈরি হবে। আগে থেকে পোর্টালে থাকা স্টুডেন্টকে প্রোগ্রামে ভর্তি করতে <a href="#" onclick="admProgs();return false">🎓 প্রোগ্রাম</a> পাতায় যাও।</div>`}
+    <form id="wF" autocomplete="off">
+    <div class="card"><h3>১. কোথায় ভর্তি</h3>
+      <label>নিয়মিত ব্যাচ (মাসিক বেতন)</label>
+      <div class="tabs" id="wB"><button type="button" data-b="" class="${regB?"":"on"}">নেই</button>${COACHING.batches.map(b=>`<button type="button" data-b="${esc(b)}" class="${b===regB?"on":""}">${esc(b)}</button>`).join("")}</div>
+      ${open.map(p=>{ const cur = st ? (st.progs||[]).find(x=>x.prog_id===p.id && x.status!=="cancelled") : (String(progId)===String(p.id) ? {opt:(progOpt(p,"combo")||p.options[0]).k} : null);
+        return `<label>🎓 ${esc(p.title)}</label>${optPick(p, cur?cur.opt:null, "p"+p.id)}`; }).join("")}
+      <div class="row" style="gap:8px"><div style="flex:1"><label>রোল</label><input id="wR" inputmode="numeric" value="${esc(editRoll||"")}" ${editRoll?"disabled":""}></div>
+        <div style="flex:1"><label>ভর্তির তারিখ</label><input type="date" id="wDt" value="${esc(I.admit_date||todayBD())}"></div></div>
+      <div id="wBInfo" class="hint" style="margin-top:4px"></div></div>
+    <div class="card"><h3>২. ছাত্র/ছাত্রীর তথ্য</h3>
+      <label>পুরো নাম (ইংরেজিতে) *</label><input id="wN" required value="${esc(st?.name||"")}" placeholder="যেমন: Abdur Rahim">
+      ${INFO_F.slice(0,4).map(f=>infoIn(f[0],f[1],f[2],I[f[0]])).join("")}
+      <label>নিজের মোবাইল *</label><input id="wP" inputmode="tel" required value="${esc(st?.phone||"")}" placeholder="01XXXXXXXXX">
+      ${INFO_F.slice(4,6).map(f=>infoIn(f[0],f[1],f[2],I[f[0]])).join("")}</div>
+    <div class="card"><h3>৩. অভিভাবক</h3>
+      <label>বাবার নাম</label><input id="wFN" value="${esc(st?.father_name||"")}"><label>বাবার মোবাইল</label><input id="wFP" inputmode="tel" value="${esc(st?.father_phone||"")}" placeholder="01XXXXXXXXX">
+      ${infoIn("father_job","বাবার পেশা","",I.father_job)}
+      <label>মায়ের নাম</label><input id="wMN" value="${esc(st?.mother_name||"")}"><label>মায়ের মোবাইল</label><input id="wMP" inputmode="tel" value="${esc(st?.mother_phone||"")}" placeholder="01XXXXXXXXX">
+      ${INFO_F.slice(7,12).map(f=>infoIn(f[0],f[1],f[2],I[f[0]])).join("")}</div>
+    <div class="card"><h3>৪. পড়াশোনা</h3>
+      <label>এখন কোন ক্লাসে</label><select id="wC"><option value="">— বেছে নাও —</option>${opt([...CLASS_OPTS,"Admission"])}</select>
+      <label>এখনকার কলেজ / স্কুল</label><input id="wI" value="${esc(st?.institution||"")}">
+      ${INFO_F.slice(12,21).map(f=>infoIn(f[0],f[1],f[2],I[f[0]])).join("")}
+      ${INFO_F.slice(21).map(f=>infoIn(f[0],f[1],f[2],I[f[0]])).join("")}</div>
+    ${editRoll?"":`<div class="card"><h3>৫. এখন যে টাকা জমা নিলে</h3><div id="wPay"></div>
+      <div class="row" style="gap:8px"><div style="flex:1"><label>মাধ্যম</label><select id="wM">${Object.entries(METHOD).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div></div>
+      <div class="hint">যে ঘরে টাকা নাওনি, খালি রাখো। প্রতিটার আলাদা রসিদ হবে।</div></div>`}
+    <button class="btn orange" type="submit" id="wGo">${editRoll?"💾 তথ্য সেভ করো":"✅ ভর্তি করো"}</button><div id="wErr" class="err hidden"></div></form>`;
+  let batch = regB; const picks = {}; open.forEach(p => picks[p.id] = pickedOpt(document, "p"+p.id));
+  const target = () => batch || (open.find(p => picks[p.id]) || {}).grp || (st ? st.batch : "");
+  const paintPay = () => {
+    const box = $("#wPay"); if(!box) return; const cfg = feeCfg(batch);
+    box.innerHTML = (batch ? `<div class="row" style="gap:8px"><div style="flex:1"><label>ভর্তি ফি</label><input id="wAF" inputmode="numeric" value="${esc(cfg.admission||"")}"></div>
+        <div style="flex:1"><label>${ymName(ymNow())}-এর বেতন</label><input id="wMF" inputmode="numeric" value=""></div></div>` : "") +
+      open.filter(p => picks[p.id]).map(p => { const o = progOpt(p, picks[p.id]) || {};
+        return `<label>🎓 ${esc(p.title)} — ${esc(o.label)} (${tk(o.price)})</label><div class="row" style="gap:8px">
+          <div style="flex:1"><input data-pp="${p.id}" inputmode="numeric" value="${(o.inst&&o.inst[0]?o.inst[0].amount:o.price)||""}" placeholder="জমা (৳)"></div>
+          <div style="flex:1"><input data-pr="${p.id}" inputmode="numeric" value="${o.price||""}" placeholder="দাম"></div></div><div class="hint" style="margin-top:2px">বাঁয়ে = এখন জমা, ডানে = মোট দাম (ছাড় দিলে বদলাও)</div>`; }).join("") ||
+      '<div class="muted">আগে উপরে ব্যাচ বা প্রোগ্রাম বাছো।</div>';
+  };
+  const paintRoll = async () => {
+    const t = target(); $("#wBInfo").innerHTML = t ? `ব্যাচ: <b>${esc(t)}</b>${batch?" (মাসিক বেতন ধরা হবে)":" (মাসিক বেতন নেই)"}` : "";
+    if(!editRoll && t){ try{ $("#wR").value = await rpc("admin_next_roll",{p_token:TOKEN,p_batch:t}) || ""; }catch(e){} }
+    paintPay();
+  };
+  document.querySelectorAll("#wB button").forEach(b => b.onclick = () => { batch = b.dataset.b; document.querySelectorAll("#wB button").forEach(x => x.classList.toggle("on", x===b)); paintRoll(); });
+  bindOptPick($("#wF"), (n,k) => { picks[n.slice(1)] = k; paintRoll(); });
+  paintRoll();
+  $("#wF").onsubmit = async ev => {
+    ev.preventDefault();
+    const err = $("#wErr"); err.classList.add("hidden");
+    const ph = s => $(s).value.replace(/[^\d+]/g,""), n = v => +String(v||"").replace(/[^\d.]/g,"") || 0;
+    const t = target();
+    if(!t){ err.textContent = "নিয়মিত ব্যাচ বা অন্তত একটা প্রোগ্রাম বাছো"; err.classList.remove("hidden"); return; }
+    const bad = [["নিজের",ph("#wP"),true],["বাবার",ph("#wFP")],["মায়ের",ph("#wMP")]].find(([l,v,req]) => (req||v) && !/^(\+?88)?01\d{9}$/.test(v));
+    if(bad){ err.textContent = bad[0]+" মোবাইল নম্বরটা ঠিক নেই (01 দিয়ে শুরু, ১১ ডিজিট)"; err.classList.remove("hidden"); return; }
+    const info = {}; document.querySelectorAll("#wF [data-info]").forEach(x => { if(x.value.trim()) info[x.dataset.info] = x.value.trim(); });
+    info.admit_date = $("#wDt").value || todayBD();
+    const d = {roll:$("#wR").value.trim(), edit:!!editRoll, name:$("#wN").value.trim(), batch:t, class_name:$("#wC").value, institution:$("#wI").value.trim(),
+      phone:ph("#wP"), father_name:$("#wFN").value.trim(), father_phone:ph("#wFP"), mother_name:$("#wMN").value.trim(), mother_phone:ph("#wMP"),
+      info, monthly:!!batch, progs:[], pays:[]};
+    open.forEach(p => { if(picks[p.id]){ const pr = document.querySelector(`[data-pr="${p.id}"]`);
+      const cur = st && (st.progs||[]).find(x=>x.prog_id===p.id);
+      if(!editRoll || !cur || cur.opt !== picks[p.id] || cur.status==="cancelled") d.progs.push({prog:p.id, opt:picks[p.id], price:pr?n(pr.value)||null:null}); } });
+    if(!editRoll){
+      const m = $("#wM").value, dt = $("#wDt").value || todayBD();
+      if($("#wAF") && n($("#wAF").value)) d.pays.push({kind:"admission", amount:n($("#wAF").value), method:m, paid_on:dt});
+      if($("#wMF") && n($("#wMF").value)) d.pays.push({kind:"monthly", months:[ymNow()], amount:n($("#wMF").value), method:m, paid_on:dt});
+      document.querySelectorAll("[data-pp]").forEach(x => { if(n(x.value)) d.pays.push({kind:"program", prog:+x.dataset.pp, amount:n(x.value), method:m, paid_on:dt}); });
+      const sum = d.pays.reduce((s,x)=>s+x.amount,0);
+      if(!confirm(`${d.name}\nব্যাচ: ${d.batch}\nরোল: ${d.roll||"(নিজে থেকে)"}\nজমা: ${tk(sum)}\n\nভর্তি করবে?`)) return;
+    }
+    const b = $("#wGo"); b.disabled = true; b.textContent = "সেভ হচ্ছে...";
+    try{
+      const r = await rpc("admin_offline_admit",{p_token:TOKEN,p:d});
+      PROGS = null; try{ STU = await rpc("admin_students",{p_token:TOKEN}); cacheStu(); }catch(e){}
+      if(editRoll){ toast("সেভ হয়েছে ✅"); admTab("students"); return; }
+      walkinDone(r);
+    }catch(ex){ err.textContent = ex.message; err.classList.remove("hidden"); b.disabled = false; b.textContent = editRoll?"💾 তথ্য সেভ করো":"✅ ভর্তি করো"; }
+  };
+}
+function walkinDone(r){
+  window.scrollTo(0,0);
+  (r.receipts||[]).forEach(p => REC[p.id] = {...p, name:r.name, batch:r.batch});
+  const msg = `আসসালামু আলাইকুম। BIO NERDS-এ ${r.name}-এর ভর্তি নিশ্চিত হয়েছে ✅\nব্যাচ: ${r.batch}\nরোল: ${r.roll}\nপাসওয়ার্ড: ${r.password}\nলগইন করো: ${SITE_URL}\n(প্রথম লগইনের পর নিজের নতুন পাসওয়ার্ড সেট করতে হবে)\n— BIO NERDS, ${COACHING.whatsapp}`;
+  $("#admMain").innerHTML = `<div class="card" style="border-left:5px solid var(--g3)"><h3>✅ ${esc(r.name)} — ভর্তি হয়েছে</h3>
+    <div class="pwlist">রোল: ${esc(r.roll)}\nব্যাচ: ${esc(r.batch)}\nপাসওয়ার্ড: ${esc(r.password)}</div>
+    <div class="muted" style="margin:10px 0 4px">লগইন তথ্য WhatsApp-এ পাঠাও:</div>${waBtns(r, msg, "walk"+r.roll)}</div>
+    ${(r.receipts||[]).length?`<div class="card"><h3>🧾 রসিদ</h3><table class="tbl">${r.receipts.map(p=>`<tr><td><b>${tk(p.amount)}</b><div class="muted" style="font-size:12px">${esc(p.receipt_no)} • ${esc(payFor(p))}</div></td>
+      <td style="text-align:right;white-space:nowrap"><button class="btn sm sec" onclick="downloadReceipt(REC[${p.id}])">⬇️</button></td></tr>`).join("")}</table>
+      <div style="margin-top:8px">${waBtns(r, r.receipts.map(p=>receiptText({...p,name:r.name,batch:r.batch})).join("\n\n"), "walkrc"+r.roll)}</div></div>`:""}
+    <button class="btn sec" onclick="printAdmFormRoll('${esc(r.roll)}')">🖨️ ভর্তি ফর্ম প্রিন্ট (তথ্যসহ)</button>
+    <button class="btn" onclick="admWalkin()">➕ আরেকজন ভর্তি</button>
+    <button class="btn ghost" onclick="admTab('students')">← স্টুডেন্ট</button>`;
+}
+
+/* ---------------- 🖨️ ভর্তি ফর্ম (খালি বা তথ্যসহ) ---------------- */
+async function printAdmFormRoll(roll){
+  try{ await loadProgs(); await loadFees().catch(()=>{}); const st = await rpc("admin_student_full",{p_token:TOKEN,p_roll:roll}); printAdmForm(st); }catch(ex){ toast(ex.message, 4000); }
+}
+async function printAdmForm(st){
+  if(ROLE==="admin") await loadProgs(); else await loadPubProgs();
+  const progs = (ROLE==="admin" ? PROGS : PUBPROG || []).filter(p => p.open || (st && (st.progs||[]).some(x=>x.prog_id===p.id)));
+  const I = (st && st.info) || {}, v = x => esc(x||""), box = on => `<i class="cb">${on?"✓":""}</i>`;
+  // কোন ঘরে টিক ও কোন সাল লেখা থাকবে (ফর্ম সব বছর চলবে — সাল হাতে লেখার জায়গা)
+  const yr = b => { const m = String(b||"").match(/^(HSC|SSC)\s*'?\s*(\d{2})/i); return m ? {lv:m[1].toUpperCase(), y:m[2]} : null; };
+  const myP = st ? (st.progs||[]).filter(x=>x.status!=="cancelled") : [];
+  const rb = st && !isProgGrp(st.batch) ? yr(st.batch) : null;
+  const pRev = myP.find(x => x.att), pTest = myP.find(x => x.exam);
+  const pYr = x => x ? yr(x.grp) : null;
+  const blank = (val, w) => `<u class="yb" style="min-width:${w||14}mm">${val?esc(val):""}</u>`;
+  const ad = I.admit_date || (st && st.created_at ? String(st.created_at).slice(0,10) : "");
+  const reg = st && ad ? ad.slice(2,4) + ad.slice(5,7) + String(st.roll).padStart(6,"0") : "";
+  const paid = st ? (st.payments||[]) : [];
+  const paidK = k => { const a = paid.filter(x=>x.kind===k).reduce((s2,x)=>s2+ +x.amount,0); return a ? tk(a) : ""; };
+  const line = (lab, val, w) => `<div class="fl" ${w?`style="flex:${w}"`:""}><span>${lab}</span><b>${v(val)}</b></div>`;
+  const pa = $("#printArea"); pa.className = "aform";
+  pa.innerHTML = `<div class="af">
+    <div class="afh"><img src="icon-192.png" alt=""><div><div class="afn">BIO NERDS</div><div class="aft">Seek For Knowledge • ${esc(COACHING.tagline)}</div>
+      <div class="afa">${esc(COACHING.address)} • ${esc(COACHING.phones)}</div></div>
+      <div class="afp">ছবি<br><small>পাসপোর্ট সাইজ</small></div></div>
+    <div class="aftitle">ভর্তি ফর্ম <small>ADMISSION FORM</small></div>
+    <div class="afrow">${line("ফর্ম নং","")}${line("রোল",st?st.roll:"")}${line("রেজি. নং",reg,1.4)}${line("ভর্তির তারিখ",ad?fmtDate(ad):"")}</div>
+    <div class="afs">১. কোর্স / ব্যাচ (টিক দাও)</div>
+    <div class="afc afc2">
+      <span>${box(rb&&rb.lv==="SSC")} <b>SSC</b> ব্যাচ — SSC' ${blank(rb&&rb.lv==="SSC"?rb.y:"")} <small>(৮ম / ৯ম / ১০ম শ্রেণি)</small></span>
+      <span>${box(rb&&rb.lv==="HSC")} <b>HSC</b> ব্যাচ — HSC' ${blank(rb&&rb.lv==="HSC"?rb.y:"")} <small>(একাদশ / দ্বাদশ)</small></span>
+      <span>${box(!!pRev)} <b>রিভিশন প্রোগ্রাম</b> — ${blank(pRev&&pYr(pRev)?pYr(pRev).lv:"",12)}' ${blank(pRev&&pYr(pRev)?pYr(pRev).y:"")} <small>(HSC/SSC ও সাল)</small></span>
+      <span>${box(!!pTest)} <b>মডেল টেস্ট প্রোগ্রাম</b> — ${blank(pTest&&pYr(pTest)?pYr(pTest).lv:"",12)}' ${blank(pTest&&pYr(pTest)?pYr(pTest).y:"")} <small>(HSC/SSC ও সাল)</small></span>
+      <span style="grid-column:1/-1">${box(false)} অন্যান্য কোর্স: ${blank("",80)}</span></div>
+    <div class="afrow afmoney">${line("ভর্তি ফি",paidK("admission"))}${line("মাসিক বেতন",st&&!st.no_monthly&&feeCfg(st.batch).monthly?tk(feeCfg(st.batch).monthly):"")}${line("কোর্স/প্রোগ্রাম ফি",myP.length?myP.map(x=>tk(x.price)).join(" + "):"")}</div>
+    <div class="afrow afmoney">${line("মোট",myP.length?tk(myP.reduce((a,x)=>a+ +x.price,0)):"")}${line("এখন জমা",paid.length?tk(paid.reduce((a,x)=>a+ +x.amount,0)):"")}${line("বাকি",myP.length?tk(myP.reduce((a,x)=>a+ +x.due,0)):"")}<div class="fl" style="flex:1.3"><span>${box(false)} এককালীন &nbsp; ${box(false)} কিস্তিতে</span></div></div>
+    <div class="afs">২. ছাত্র/ছাত্রীর তথ্য</div>
+    <div class="afrow">${line("নাম (ইংরেজি, বড় হাতের অক্ষরে)",st?String(st.name).toUpperCase():"",3)}</div>
+    <div class="afrow">${line("নাম (বাংলায়)",I.name_bn,2)}${line("জন্ম তারিখ",I.dob?fmtDate(I.dob):"")}</div>
+    <div class="afrow">${line("রক্তের গ্রুপ",I.blood)}${line("ছেলে/মেয়ে",I.gender)}${line("বিভাগ",I.group||"বিজ্ঞান")}</div>
+    <div class="afrow">${line("নিজের মোবাইল",st?.phone)}${line("WhatsApp",I.whatsapp)}${line("ই-মেইল",I.email)}</div>
+    <div class="afs">৩. অভিভাবকের তথ্য</div>
+    <div class="afrow">${line("বাবার নাম",st?.father_name,2)}${line("পেশা",I.father_job)}${line("মোবাইল",st?.father_phone)}</div>
+    <div class="afrow">${line("মায়ের নাম",st?.mother_name,2)}${line("পেশা",I.mother_job)}${line("মোবাইল",st?.mother_phone)}</div>
+    <div class="afrow">${line("অভিভাবক (বাবা-মা না হলে) ও সম্পর্ক",I.guardian,2)}${line("মোবাইল",I.guardian_phone)}</div>
+    <div class="afrow">${line("বর্তমান ঠিকানা",I.address,3)}</div>
+    <div class="afrow">${line("স্থায়ী ঠিকানা",I.address_perm,3)}</div>
+    <div class="afs">৪. শিক্ষাগত তথ্য</div>
+    <div class="afrow">${line("এখন কোন ক্লাসে",st?clsBn(st.class_name):"")}${line("এখনকার কলেজ / স্কুল",st?.institution,2.2)}</div>
+    <div class="muted" style="font-size:8.5pt;margin-top:1mm">আগের ক্লাস / পরীক্ষার তথ্য — ৯ম শ্রেণিতে ভর্তি হলে ৮ম শ্রেণির, ১০ম-এ ভর্তি হলে ৯ম-এর, একাদশে ভর্তি হলে SSC-র</div>
+    <table class="aftbl"><tr><th>আগের ক্লাস / পরীক্ষা</th><th>স্কুল / প্রতিষ্ঠান</th><th>সাল</th><th>রোল</th><th>রেজি. নং</th><th>GPA / ফলাফল</th><th>মোট নম্বর</th></tr>
+      <tr><td>${v(I.prev_exam||(I.ssc_gpa||I.ssc_marks?"SSC":""))}</td><td>${v(I.school)}</td><td>${v(I.ssc_year)}</td><td>${v(I.ssc_roll)}</td><td>${v(I.prev_reg)}</td><td>${v(I.ssc_gpa)}</td><td>${v(I.ssc_marks)}</td></tr></table>
+    <div class="afrow">${line("আগে কোন কোচিংয়ে পড়েছ",I.prev_coaching,2)}${line("BIO NERDS-এর খোঁজ কীভাবে পেলে",I.ref,2)}</div>
+    <div class="afdecl">আমি এই মর্মে অঙ্গীকার করছি যে, ওপরের সব তথ্য সত্য। কোচিংয়ের সব নিয়ম মেনে চলব, নিয়মিত ক্লাস ও পরীক্ষায় অংশ নেব এবং নির্ধারিত সময়ে বেতন/ফি পরিশোধ করব। জমা দেওয়া টাকা ফেরতযোগ্য নয়।</div>
+    <div class="afsig"><div>ছাত্র/ছাত্রীর স্বাক্ষর</div><div>অভিভাবকের স্বাক্ষর</div><div>পরিচালকের স্বাক্ষর</div></div>
+    <div class="afoff"><b>শুধু অফিসের জন্য</b>
+      <div class="afrow">${line("রোল",st?.roll)}${line("ব্যাচ",st?.batch,1.3)}${line("রসিদ নং",paid.map(p=>p.receipt_no).join(", "),1.6)}${line("গ্রহণকারী","")}</div></div>
+  </div>`;
+  await Promise.all([...pa.querySelectorAll("img")].map(i=>i.decode().catch(()=>{})));
+  const done = () => { pa.className = ""; window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  window.print();
+}
 </script>
 <style>
 /* বাংলা সংখ্যার জন্য স্পষ্ট ফন্ট (Noto Sans Bengali, শুধু ০-৯) */
@@ -465,12 +1020,43 @@ details summary{cursor:pointer}
 .pq img{max-width:160px;border-radius:8px;margin-top:6px;display:block}
 .pq.bad{border-color:#f3b4b4;background:#fff6f6}
 .mono{font-family:ui-monospace,Menlo,monospace;font-size:13px}
+/* 🎓 প্রোগ্রাম */
+.popts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.popt{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer;font:inherit;color:var(--ink)}
+.popt.on{border-color:var(--g3);background:var(--mint)}
+.popt .pl{display:flex;flex-direction:column;min-width:0}.popt .pl small{color:var(--mute);font-size:12.5px}.popt .pl .pi{color:#c86d05}
+.popt .pp{text-align:right;white-space:nowrap;font-family:BN Digits,Poppins}.popt .pp b{font-size:17px;color:var(--g)}.popt .pp s{display:block;color:var(--mute);font-size:12px}
+.pfin{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:14px}.pfin b{font-family:BN Digits,Poppins}
+.pstat{display:flex;gap:8px;margin-top:10px}.pstat div{flex:1;background:var(--mint);border-radius:12px;padding:8px;text-align:center}
+.pstat b{display:block;font-size:20px;color:var(--g2);font-family:BN Digits,Poppins}.pstat span{font-size:11.5px;color:var(--mute)}
+.pcard .pc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#printArea.aform{display:none}
 @media print{
   @page{size:A4;margin:10mm}
   body{background:#fff!important}
   body>*:not(#printArea){display:none!important}
   #printArea{display:grid!important;grid-template-columns:repeat(2,85.6mm);gap:5mm 6mm;justify-content:center}
   #printArea img{width:85.6mm;height:54mm;outline:.2mm dashed #bbb;break-inside:avoid;page-break-inside:avoid}
+  #printArea.aform{display:block!important;font-family:"Hind Siliguri",BN Digits,sans-serif;color:#111;font-size:10.5pt}
+  #printArea.aform img{width:17mm;height:17mm;outline:0;border-radius:50%}
+  .af{width:190mm;margin:0 auto}
+  .afh{display:flex;align-items:center;gap:4mm;border-bottom:.7mm solid #0b3d2e;padding-bottom:2.5mm}
+  .afh>div:nth-child(2){flex:1}.afn{font:800 20pt Poppins,sans-serif;letter-spacing:2px;color:#0b3d2e}.aft{font-size:9pt;color:#444}.afa{font-size:8.5pt;color:#444;margin-top:.5mm}
+  .afp{width:26mm;height:30mm;border:.3mm dashed #555;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9pt;color:#777;text-align:center}
+  .aftitle{text-align:center;font-weight:800;font-size:15pt;margin:3mm 0 2mm;color:#0b3d2e}.aftitle small{font:600 9pt Poppins,sans-serif;letter-spacing:1px;color:#666;margin-left:2mm}
+  .afs{background:#0b3d2e;color:#fff;font-weight:700;padding:.8mm 3mm;border-radius:1.5mm;margin:2.5mm 0 1.2mm;font-size:10.5pt}
+  .afrow{display:flex;gap:4mm;margin:1.1mm 0}
+  .fl{flex:1;display:flex;align-items:flex-end;gap:2mm;min-width:0}.fl span{white-space:nowrap;font-size:9.5pt;color:#333}
+  .fl b{flex:1;border-bottom:.25mm dotted #333;min-height:5.5mm;font-weight:600;padding:0 1mm;font-size:10.5pt;overflow:hidden;white-space:nowrap}
+  .afc{display:flex;flex-wrap:wrap;gap:1.5mm 6mm;margin:1.5mm 0;font-size:10pt}
+  .afmoney .fl span{font-weight:600}
+  .afc2{display:grid;grid-template-columns:1fr 1fr;gap:2.2mm 6mm}.afc2 small{color:#666;font-size:8.5pt}
+  .yb{display:inline-block;border-bottom:.25mm dotted #333;text-decoration:none;text-align:center;font-weight:700;min-height:4.5mm}
+  .cb{display:inline-flex;width:4mm;height:4mm;border:.3mm solid #111;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:9pt;vertical-align:-.6mm;margin-right:1mm}
+  .aftbl{width:100%;border-collapse:collapse;margin:1.5mm 0;font-size:9.5pt}.aftbl th,.aftbl td{border:.25mm solid #444;padding:1mm 1.5mm;height:6.5mm;text-align:left}.aftbl th{background:#e8f6ef}
+  .afdecl{font-size:9pt;margin-top:3mm;line-height:1.5;color:#222}
+  .afsig{display:flex;gap:10mm;margin-top:8mm}.afsig div{flex:1;border-top:.3mm solid #111;text-align:center;padding-top:1mm;font-size:9pt}
+  .afoff{border:.4mm solid #0b3d2e;border-radius:2mm;padding:2mm 3mm;margin-top:4mm}.afoff>b{font-size:10pt;color:#0b3d2e}
 }
 /* ✍️ লিখিত পরীক্ষা */
 .cq-sec{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;background:var(--g);color:#fff;border-radius:14px;padding:10px 14px;margin:16px 0 10px}
@@ -777,6 +1363,7 @@ $("#pwForm").onsubmit = async e => {
 $("#pwCancel").onclick = () => PW_FORCED ? logout() : start();
 
 function start(){
+  syncBatches();
   if(ROLE==="admin"){ show("admView"); admTab("students"); refreshBadge(); attFlush(); return; }
   let pend = null; try{ pend = sessionStorage.getItem("bn_pend_exam"); sessionStorage.removeItem("bn_pend_exam"); }catch(e){}
   show("stuView"); loadStudent().then(() => { if(pend && ME && ME.profile_done && !ME.must_change) stuTab("exam"); });
@@ -840,6 +1427,7 @@ async function stuHome(){
     <div id="anaCard"></div>
     <div id="attCard"></div>
     <div id="feeMini"></div>
+    <div id="progCard"></div>
     <div class="sec-title">সর্বশেষ রেজাল্ট</div>
     ${n ? resultCard(RESULTS[0]) : '<div class="card muted">এখনো কোনো রেজাল্ট আসেনি। পরীক্ষার পর এখানে দেখতে পাবে।</div>'}
     <div id="homeNotice"></div>
@@ -873,7 +1461,7 @@ async function stuHome(){
     try{ await rpc("submit_feedback",{p_token:TOKEN,p_body:v,p_rating:rating}); $("#fbBody").value=""; toast("ধন্যবাদ! মতামত পাঠানো হয়েছে ✅"); }
     catch(ex){ toast(ex.message); }
   };
-  stuAttCard(); stuFeeMini(); stuExamBanner(); anaMount("#anaCard"); dqLoad("#dqCard", false);
+  stuAttCard(); stuFeeMini(); stuProgCard(); stuExamBanner(); anaMount("#anaCard"); dqLoad("#dqCard", false);
   try{
     const ns = await rpc("get_notices",{p_token:TOKEN});
     if(ns.length) $("#homeNotice").innerHTML = '<div class="sec-title">নতুন নোটিশ</div>' + noticeCard(ns[0]);
@@ -1049,7 +1637,7 @@ function setBadge(navSel, tab, n){
 }
 async function refreshBadge(){
   try{
-    if(ROLE==="admin"){ rpc("admin_admission_count",{p_token:TOKEN}).then(n=>setBadge("#admNav","students",n)).catch(()=>{});
+    if(ROLE==="admin"){ Promise.all([rpc("admin_admission_count",{p_token:TOKEN}).catch(()=>0), rpc("prog_admin_count",{p_token:TOKEN}).catch(()=>0)]).then(([a,b])=>setBadge("#admNav","students",(+a||0)+(+b||0)));
       rpc("admin_pay_request_count",{p_token:TOKEN}).then(n=>setBadge("#admNav","fees",n)).catch(()=>{});
       rpc("pkg_admin_order_count",{p_token:TOKEN}).then(n=>setBadge("#admNav","exams",n)).catch(()=>{});
       dqWarnRefresh();
@@ -1133,7 +1721,7 @@ function parseLines(text){
 let STU = [];
 async function admStudents(){
   $("#admMain").innerHTML = `
-    <div id="admitDone"></div><div id="admitBox"></div>
+    <div id="admitDone"></div><div id="admitBox"></div><div id="admTools"></div>
     <div class="card"><h3>➕ নতুন স্টুডেন্ট যোগ করো</h3>
       <div class="muted">প্রতি লাইনে একজন: <b>রোল, নাম, ব্যাচ, ফোন</b><br>ক্লাস, কলেজ, বাবা-মায়ের নাম ও মোবাইল স্টুডেন্ট প্রথম লগইনে নিজেই পূরণ করবে।<br>Excel/Google Sheet থেকে সরাসরি কপি-পেস্টও করা যাবে।</div>
       <textarea id="sIn" placeholder="27001, Abdur Rahim, HSC'27, 01711223344&#10;27002, Sumaiya Akter, HSC'27, 01812345678"></textarea>
@@ -1158,7 +1746,7 @@ async function admStudents(){
     }catch(ex){ msg.innerHTML='<div class="err">'+esc(ex.message)+'</div>'; }
   };
   $("#sSearch").oninput = paintStu;
-  loadStu().then(loadAdmits);
+  loadStu().then(loadAdmits); admAdmitTools();
 }
 async function loadStu(){
   try{ STU = await rpc("admin_students",{p_token:TOKEN}); cacheStu(); paintStu(); }
@@ -1172,7 +1760,7 @@ function paintStu(){
   $("#sList").innerHTML = list.length ? `<table class="tbl"><tr><th>রোল</th><th>নাম</th><th></th></tr>` + list.map(s=>`<tr>
     <td><b>${esc(s.roll)}</b></td>
     <td>${esc(s.name)||"<i>(নাম দেয়নি)</i>"}<div class="muted" style="font-size:12px">${esc(s.batch)} ${s.activated?'<span class="chip">সক্রিয়</span>':'<span class="chip warn">লগইন করেনি</span>'} ${s.has_photo?"📷":""}${s.profile_done?`<br>${esc(s.class_name)} • ${esc(s.institution)}<br>পিতা: ${esc(s.father_name)} ${esc(s.father_phone)}<br>মাতা: ${esc(s.mother_name)} ${esc(s.mother_phone)}<br>নিজে: ${esc(s.phone)}`:'<br><span class="chip warn">প্রোফাইল পূরণ করেনি</span>'}</div></td>
-    <td style="text-align:right;white-space:nowrap"><div style="margin-bottom:4px;white-space:normal">${waBtns(s,"",s.roll+"|direct")}</div><button class="btn sm sec" onclick="admTab('amsg');setTimeout(()=>openThread('${esc(s.roll)}'),50)">💬</button> <button class="btn sm sec" onclick="goFee('${esc(s.roll)}')">💳</button> <button class="btn sm sec" onclick="resetPw('${esc(s.roll)}')">🔑</button> <button class="btn sm danger" onclick="delStu('${esc(s.roll)}')">🗑</button></td>
+    <td style="text-align:right;white-space:nowrap"><div style="margin-bottom:4px;white-space:normal">${waBtns(s,"",s.roll+"|direct")}</div><button class="btn sm sec" onclick="admTab('amsg');setTimeout(()=>openThread('${esc(s.roll)}'),50)">💬</button> <button class="btn sm sec" onclick="goFee('${esc(s.roll)}')">💳</button> <button class="btn sm sec" title="পুরো তথ্য" onclick="admWalkin(null,'${esc(s.roll)}')">✏️</button> <button class="btn sm sec" title="ভর্তি ফর্ম প্রিন্ট" onclick="printAdmFormRoll('${esc(s.roll)}')">🖨️</button> <button class="btn sm sec" onclick="resetPw('${esc(s.roll)}')">🔑</button> <button class="btn sm danger" onclick="delStu('${esc(s.roll)}')">🗑</button></td>
   </tr>`).join("") + "</table>" : '<p class="muted" style="margin-top:10px">কাউকে পাওয়া যায়নি।</p>';
 }
 async function resetPw(roll){
@@ -1189,14 +1777,14 @@ function copyText(t){ (navigator.clipboard?navigator.clipboard.writeText(t):Prom
 
 async function admOffline(){
   const today = new Date().toISOString().slice(0,10);
-  await pkgCfg();
+  await pkgCfg(); await loadProgs();
   $("#aexBody").innerHTML = `
     <div class="card"><h3>📝 নতুন পরীক্ষার রেজাল্ট দাও</h3>
       <label>পরীক্ষার নাম</label><input id="eT" placeholder="যেমন: Daily Quiz 05">
       <label>বিষয় / অধ্যায়</label><input id="eS" placeholder="যেমন: প্রাণিবিজ্ঞান — হাইড্রা">
       <div class="row"><div style="flex:1"><label>তারিখ</label><input id="eD" type="date" value="${today}"></div>
       <div style="flex:1"><label>মোট নম্বর</label><input id="eM" type="number" value="100" inputmode="decimal"></div></div>
-      <label>ব্যাচ (ঐচ্ছিক)</label><input id="eB" placeholder="যেমন: HSC'27">
+      <label>ব্যাচ / প্রোগ্রাম (ঐচ্ছিক)</label><input id="eB" list="eBL" placeholder="যেমন: HSC'27 বা HSC'27 Revision"><datalist id="eBL">${allBatches().map(b=>`<option value="${esc(b)}">`).join("")}</datalist>
       <label>🏷️ পরীক্ষাটা কোন অধ্যায়ের? (📊 অধ্যায় বিশ্লেষণের জন্য — এক বা একাধিক বাছো)</label>
       ${chPickHtml("eCh", [])}
       <label>রেজাল্ট — প্রতি লাইনে: <b>রোল, নম্বর</b> (চাইলে: রোল, নম্বর, সঠিক, ভুল)</label>
@@ -1341,6 +1929,7 @@ function parseRoutine(txt){
 function ytId(u){ const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/); return m?m[1]:null; }
 function admissionMsg(){ return "আসসালামু আলাইকুম, আমি BIO NERDS-এ ভর্তি হতে চাই।\nনাম: \nক্লাস/ব্যাচ: \nকলেজ/স্কুল: "; }
 async function loadHome(){
+  syncBatches();
   $("#hTag").textContent = COACHING.tagline;
   $("#hAddr").textContent = "📍 " + COACHING.address;
   const topBtn = document.querySelector("#homeView .h-top .btn");
@@ -1363,7 +1952,7 @@ function paintHomeMain(h, loading){
   const vids = String(s.videos||"").split(/\s+/).map(ytId).filter(Boolean).slice(0,6);
   let html = "";
   if(s.highlight) html += `<div class="hl-note"><span>📌</span><span>${esc(s.highlight)}</span></div>`;
-  html += '<div id="homeExams"></div><div id="homeDQ"></div>';
+  html += '<div id="homeProg"></div><div id="homeExams"></div><div id="homeDQ"></div>';
   if(open && s.admission_text) html += `<div class="card" style="margin-top:12px;border-left:5px solid var(--orange)"><b>🎓 ${esc(s.admission_text)}</b>
     <div class="muted" style="margin-top:4px">WhatsApp-এ মেসেজ দাও বা সরাসরি কোচিংয়ে চলে আসো।</div>
     <button class="btn orange" onclick="admitOnline()">📝 অনলাইনে ভর্তির আবেদন করো</button>
@@ -1433,7 +2022,7 @@ function paintHomeMain(h, loading){
     <div class="h-foot"><b class="brand" style="color:var(--g)">BIO NERDS</b> — Seek For Knowledge<br><a href="${esc(mapsLink(s))}" target="_blank" rel="noopener" style="color:inherit">📍 ${esc(COACHING.address)}</a><br>📞 ${esc(COACHING.phones)}</div>`;
   $("#homeMain").innerHTML = html;
   $("#hExamCta").innerHTML = `<button class="btn gold-cta" onclick="openExams()">🔥 ফ্রি অনলাইন পরীক্ষা দাও<span>সারা দেশের মেরিট লিস্ট • ব্যাখ্যাসহ সমাধান</span></button>`;
-  if(!loading){ homeExams(); dqLoad("#homeDQ", true); }
+  if(!loading){ homeExams(); dqLoad("#homeDQ", true); homeProgCards(); }
   paintInstall();
 }
 function mapsLink(s){ return (s&&s.maps) || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("BIO NERDS, " + COACHING.address); }
@@ -1693,7 +2282,8 @@ function waParentBtns(st, text, key){
     || '<span class="muted" style="font-size:12px">কোনো নম্বর নেই</span>';
 }
 async function admAtt(){
-  const B = COACHING.batches;
+  await loadProgs();
+  const B = allBatches();
   ATT.batch = ATT.batch || store.get("bn_att_batch") || B[0];
   ATT.date = ATT.date || todayBD();
   $("#admMain").innerHTML = `<div class="sec-title">✅ হাজিরা</div>
@@ -1726,7 +2316,9 @@ function paintAttPending(){
 async function loadAttDay(){
   const body = $("#attBody"), state = $("#attState"); body.innerHTML = '<div class="spin"></div>'; state.textContent = "";
   let list;
-  try{ list = (await getStu()).filter(s=>s.batch===ATT.batch).sort((a,b)=>a.roll.localeCompare(b.roll)); }
+  try{ const all = await getStu(); let rolls = null;
+    try{ rolls = new Set(await rpc("admin_grp_rolls",{p_token:TOKEN,p_batch:ATT.batch})); }catch(e){ if(!isNetErr(e)) throw e; }
+    list = all.filter(s => rolls ? rolls.has(s.roll) : s.batch===ATT.batch).sort((a,b)=>a.roll.localeCompare(b.roll)); }
   catch(ex){ body.innerHTML='<div class="err">'+esc(ex.message)+'</div>'; return; }
   if(!list.length){ body.innerHTML = '<div class="muted" style="padding:10px 0">এই ব্যাচে পোর্টালে এখনো কোনো স্টুডেন্ট নেই।</div>'; return; }
   ATT.absent = new Set();
@@ -1811,9 +2403,9 @@ async function stuAttCard(){
 let IDB = null;
 async function admIdCards(){
   IDB = IDB || store.get("bn_att_batch") || COACHING.batches[0];
-  window.scrollTo(0,0);
+  window.scrollTo(0,0); await loadProgs();
   $("#admMain").innerHTML = `<div class="row" style="margin-bottom:10px"><button class="btn sm ghost" onclick="admTab('students')">← স্টুডেন্ট</button><b>🪪 সব আইডি কার্ড</b></div>
-    <div class="tabs" id="idB">${[...COACHING.batches,"সবাই"].map(b=>`<button class="${b===IDB?"on":""}" data-b="${esc(b)}">${esc(b)}</button>`).join("")}</div>
+    <div class="tabs" id="idB">${[...allBatches(),"সবাই"].map(b=>`<button class="${b===IDB?"on":""}" data-b="${esc(b)}">${esc(b)}</button>`).join("")}</div>
     <div class="card"><div id="idInfo" class="muted">লোড হচ্ছে...</div>
       <button class="btn" id="idPrint" disabled>🖨️ একসাথে প্রিন্ট / PDF</button>
       <p class="hint">A4 কাগজে প্রতি পাতায় ১০টা কার্ড (আসল আইডি কার্ডের মাপে, কাটার দাগসহ)। iPhone-এ প্রিন্ট পেজ খুললে Share → Save to Files দিয়ে PDF রাখতে পারো। কোনো কার্ডে ট্যাপ করলে সেটা আলাদা ছবি হিসেবে ডাউনলোড হবে।</p></div>
@@ -1837,7 +2429,7 @@ async function admIdCards(){
   }
   $("#idPrint").disabled = false;
   $("#idPrint").onclick = async () => {
-    const pa = $("#printArea"); pa.innerHTML = "";
+    const pa = $("#printArea"); pa.innerHTML = ""; pa.className = "";
     for(const cv of cvs){   // গোল কোনা যেন কালো না হয় — সাদা পটভূমিতে বসাও
       const t = document.createElement("canvas"); t.width=cv.width; t.height=cv.height; const c=t.getContext("2d");
       c.fillStyle="#fff"; c.fillRect(0,0,t.width,t.height); c.drawImage(cv,0,0);
@@ -1868,26 +2460,40 @@ function openAdmission(){
     <button class="btn ghost" onclick="this.closest('.asheet-bg').remove()">বন্ধ করো</button></div>`;
   document.body.appendChild(bg);
 }
-function admitOnline(){ document.querySelectorAll(".asheet-bg").forEach(x => x.remove()); paintAdmit(); show("admitView"); }
-function paintAdmit(){
+async function admitOnline(progId){ document.querySelectorAll(".asheet-bg").forEach(x => x.remove()); await Promise.all([loadPubProgs(), syncBatches()]); paintAdmit(progId); show("admitView"); }
+function paintAdmit(progId){
   const opt = a => a.map(x=>`<option>${esc(x)}</option>`).join("");
+  const PP = (PUBPROG||[]).filter(p => p.open);
+  const pre = progId ? PP.find(p => String(p.id)===String(progId)) : null;
+  const preK = pre ? "p:"+pre.id+":"+((pre.options.find(o=>o.k==="combo")||pre.options[0]||{}).k) : "";
   $("#admitMain").innerHTML = `
     <div class="card ok" style="margin-bottom:14px">নিচের ফর্মটা পূরণ করে জমা দাও। যাচাইয়ের পর তোমার <b>রোল ও পাসওয়ার্ড</b> WhatsApp-এ পাঠানো হবে, তারপর পোর্টালে লগইন করতে পারবে।</div>
     <div class="card"><form id="adF" autocomplete="on">
       <label>পুরো নাম (ইংরেজিতে) *</label><input id="adName" required maxlength="80" autocomplete="name" placeholder="যেমন: Abdur Rahim">
-      <label>কোন ব্যাচে ভর্তি হতে চাও *</label>
-      <select id="adBatch" required><option value="">— বেছে নাও —</option>${opt(COACHING.batches)}</select>
+      <label>কোথায় ভর্তি হতে চাও *</label>
+      <select id="adBatch" required><option value="">— বেছে নাও —</option>
+        ${PP.map(p=>`<optgroup label="🎓 ${esc(p.title)}">${(p.options||[]).map(o=>{ const v="p:"+p.id+":"+o.k; return `<option value="${esc(v)}" ${v===preK?"selected":""}>${esc(o.label)} — ${tk(o.price)}</option>`; }).join("")}</optgroup>`).join("")}
+        <optgroup label="নিয়মিত ব্যাচ (মাসিক বেতন)">${COACHING.batches.map(b=>`<option value="b:${esc(b)}">${esc(b)}</option>`).join("")}</optgroup></select>
+      <div id="adPInfo" class="hint" style="margin-top:4px"></div>
       <label>কোন ক্লাসে পড়ো</label>
       <select id="adClass"><option value="">— বেছে নাও —</option>${opt(CLASS_OPTS)}</select>
-      <label>কলেজ / স্কুল</label><input id="adInst" maxlength="100" placeholder="যেমন: Cumilla Victoria Govt. College">
-      <label>তোমার মোবাইল নম্বর (WhatsApp) *</label><input id="adPhone" required inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX">
+      <label>এখনকার কলেজ / স্কুল</label><input id="adInst" maxlength="100" placeholder="যেমন: Cumilla Victoria Govt. College">
+      <label>তোমার মোবাইল নম্বর *</label><input id="adPhone" required inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX">
+      <label>WhatsApp নম্বর (আলাদা হলে)</label><input data-ai="whatsapp" inputmode="tel" placeholder="01XXXXXXXXX">
       <label>বাবার নাম</label><input id="adFN" maxlength="80">
       <label>বাবার মোবাইল নম্বর</label><input id="adFP" inputmode="tel" placeholder="01XXXXXXXXX">
       <label>মায়ের নাম</label><input id="adMN" maxlength="80">
       <label>মায়ের মোবাইল নম্বর</label><input id="adMP" inputmode="tel" placeholder="01XXXXXXXXX">
       <label>ঠিকানা</label><input id="adAddr" maxlength="150" placeholder="এলাকা, কুমিল্লা">
+      <label>আগের ক্লাস / পরীক্ষা</label><input data-ai="prev_exam" maxlength="40" placeholder="যেমন ৮ম শ্রেণি, ৯ম শ্রেণি বা SSC">
+      <div class="hint" style="margin-top:4px">৯ম শ্রেণিতে ভর্তি হলে ৮ম-এর তথ্য, ১০ম-এ হলে ৯ম-এর, একাদশে বা রিভিশনে হলে SSC-র তথ্য দাও।</div>
+      <label>আগের স্কুল / প্রতিষ্ঠান</label><input data-ai="school" maxlength="100">
+      <div class="row" style="gap:8px"><div style="flex:1"><label>রোল</label><input data-ai="ssc_roll" inputmode="numeric"></div>
+        <div style="flex:1"><label>রেজি. নং</label><input data-ai="prev_reg" inputmode="numeric"></div></div>
+      <div class="row" style="gap:8px"><div style="flex:1"><label>GPA / ফলাফল</label><input data-ai="ssc_gpa" inputmode="decimal" placeholder="যেমন 5.00"></div>
+        <div style="flex:1"><label>মোট নম্বর</label><input data-ai="ssc_marks" inputmode="numeric"></div></div>
       <label>কিছু জানাতে চাইলে (ঐচ্ছিক)</label><input id="adNote" maxlength="300">
-      ${PAY_METHODS().length ? `<label>ভর্তি ফি (ঐচ্ছিক)</label>
+      ${PAY_METHODS().length ? `<label>ভর্তি ফি / প্রোগ্রামের টাকা এখন দেবে? (ঐচ্ছিক)</label>
       <div class="mbtn" id="adPM"><button type="button" class="on" data-m="">পরে দেব</button>${PAY_METHODS().map(m=>`<button type="button" class="${m}" data-m="${m}">${METHOD[m]}</button>`).join("")}</div>
       <div id="adPayBox" class="hidden"><div id="adPN"></div>
         <label>কোন নম্বর থেকে পাঠিয়েছ</label><input id="adPS" inputmode="tel" placeholder="01XXXXXXXXX">
@@ -1899,6 +2505,11 @@ function paintAdmit(){
     <div class="card muted" style="text-align:center">প্রশ্ন থাকলে কল করো 📞 ${esc(COACHING.phones)}<br>
       <a class="wa" style="display:inline-block;margin-top:8px" target="_blank" rel="noopener" href="${waLink(COACHING.whatsapp, admissionMsg())}">📲 WhatsApp-এ জিজ্ঞেস করো</a></div>`;
   let payM = "";
+  const selP = () => { const v = $("#adBatch").value.split(":"); return v[0]==="p" ? {p:PP.find(x=>String(x.id)===v[1]), k:v[2]} : null; };
+  const paintPI = () => { const x = selP(), o = x && x.p ? progOpt(x.p, x.k) : null;
+    $("#adPInfo").innerHTML = o ? `${esc(x.p.title)} — <b>${esc(o.label)}</b>: ${tk(o.price)}${(o.inst||[]).length>1?"<br>"+instLines(o):""}<br>আগে থেকেই BIO NERDS-এর স্টুডেন্ট হলে এখানে না, লগইন করে পোর্টাল থেকে ভর্তি হও।` : "";
+    if(o && $("#adPA") && !$("#adPA").value) $("#adPA").value = (o.inst&&o.inst[0]?o.inst[0].amount:o.price)||""; };
+  $("#adBatch").onchange = paintPI; paintPI();
   document.querySelectorAll("#adPM button").forEach(b => b.onclick = () => {
     payM = b.dataset.m; document.querySelectorAll("#adPM button").forEach(x => x.classList.toggle("on", x===b));
     $("#adPayBox").classList.toggle("hidden", !payM); if(payM) $("#adPN").innerHTML = payNumHtml(payM); });
@@ -1906,7 +2517,9 @@ function paintAdmit(){
     e.preventDefault();
     const err = $("#adErr"); err.classList.add("hidden");
     const ph = s => $(s).value.replace(/[^\d+]/g,"");
-    const d = { name:$("#adName").value.trim(), batch:$("#adBatch").value, class_name:$("#adClass").value,
+    const sv = $("#adBatch").value.split(":"), info = {};
+    document.querySelectorAll("#adF [data-ai]").forEach(x => { const v = x.value.trim(); if(v) info[x.dataset.ai] = x.dataset.ai==="whatsapp" ? v.replace(/[^\d+]/g,"") : v; });
+    const d = { name:$("#adName").value.trim(), batch:sv[0]==="b" ? sv.slice(1).join(":") : "", prog_id:sv[0]==="p" ? sv[1] : null, prog_opt:sv[0]==="p" ? sv[2] : null, info, class_name:$("#adClass").value,
       institution:$("#adInst").value.trim(), phone:ph("#adPhone"), father_name:$("#adFN").value.trim(), father_phone:ph("#adFP"),
       mother_name:$("#adMN").value.trim(), mother_phone:ph("#adMP"), address:$("#adAddr").value.trim(), note:$("#adNote").value.trim() };
     if(payM){
@@ -1919,7 +2532,8 @@ function paintAdmit(){
     const b = $("#adBtn"); b.disabled = true; b.textContent = "জমা হচ্ছে...";
     try{
       await rpc("submit_admission", {p:d});
-      const tell = `আসসালামু আলাইকুম, আমি BIO NERDS-এর ওয়েবসাইটে ভর্তির আবেদন করেছি।\nনাম: ${d.name}\nব্যাচ: ${d.batch}\nমোবাইল: ${d.phone}`;
+      const sp = selP(), so = sp && sp.p ? progOpt(sp.p, sp.k) : null;
+      const tell = `আসসালামু আলাইকুম, আমি BIO NERDS-এর ওয়েবসাইটে ভর্তির আবেদন করেছি।\nনাম: ${d.name}\n${so ? "প্রোগ্রাম: "+sp.p.title+" — "+so.label : "ব্যাচ: "+d.batch}\nমোবাইল: ${d.phone}`;
       $("#admitMain").innerHTML = `<div class="card" style="text-align:center;padding:28px 18px">
         <div style="font-size:54px">🎉</div><h3 style="font-size:21px">আবেদন জমা হয়েছে!</h3>
         <p class="muted" style="font-size:15px">ধন্যবাদ, ${esc(d.name)}। কোচিং থেকে যাচাই করে <b>${esc(d.phone)}</b> নম্বরে WhatsApp-এ তোমার রোল ও পাসওয়ার্ড পাঠানো হবে।</p>
@@ -1940,18 +2554,20 @@ function nextRoll(batch, taken){
   return p + String(n).padStart(3,"0");
 }
 function admitInfo(a){
-  return `<b>${esc(a.name)}</b> <span class="chip">${esc(a.batch||"-")}</span>
+  const pp = a.prog_id ? progById(PROGS, a.prog_id) : null, po = pp ? progOpt(pp, a.prog_opt) : null, I = a.info || {};
+  const ii = [["WhatsApp",I.whatsapp],["আগের ক্লাস",I.prev_exam],["প্রতিষ্ঠান",I.school],["রোল",I.ssc_roll],["রেজি.",I.prev_reg],["GPA",I.ssc_gpa],["নম্বর",I.ssc_marks]].filter(x=>x[1]).map(x=>x[0]+": "+esc(x[1])).join(" • ");
+  return `<b>${esc(a.name)}</b> <span class="chip">${esc(a.batch||"-")}</span>${po?`<div style="margin-top:4px"><span class="chip warn">🎓 ${esc(po.label)} — ${tk(po.price)}</span></div>`:""}${ii?`<div class="muted" style="font-size:12.5px">${ii}</div>`:""}
     <div class="muted" style="font-size:13px;line-height:1.55">${esc(a.class_name||"")}${a.class_name&&a.institution?" • ":""}${esc(a.institution||"")}
     <br>📱 নিজে: ${esc(a.phone)}<br>পিতা: ${esc(a.father_name||"-")} ${esc(a.father_phone||"")}<br>মাতা: ${esc(a.mother_name||"-")} ${esc(a.mother_phone||"")}
     ${a.address?"<br>📍 "+esc(a.address):""}${a.note?"<br>💬 "+esc(a.note):""}
-    ${a.pay_trx?`<br><span class="tag ${esc(a.pay_method)}" style="color:#fff;border-radius:6px;padding:0 6px">${METHOD[a.pay_method]||""}</span> ভর্তি ফি ${tk(a.pay_amount)} • TrxID <b>${esc(a.pay_trx)}</b>${a.pay_sender?" • প্রেরক "+esc(a.pay_sender):""}<br><span style="font-size:12px">ভর্তি করলে এটা 💳 বেতন ট্যাবে নিশ্চিত করার তালিকায় যাবে</span>`:""}<br><span style="font-size:12px">আবেদন: ${fmtTime(a.created_at)}</span></div>`;
+    ${a.pay_trx?`<br><span class="tag ${esc(a.pay_method)}" style="color:#fff;border-radius:6px;padding:0 6px">${METHOD[a.pay_method]||""}</span> ${a.prog_id?"প্রোগ্রামের টাকা":"ভর্তি ফি"} ${tk(a.pay_amount)} • TrxID <b>${esc(a.pay_trx)}</b>${a.pay_sender?" • প্রেরক "+esc(a.pay_sender):""}<br><span style="font-size:12px">ভর্তি করলে এটা 💳 বেতন ট্যাবে নিশ্চিত করার তালিকায় যাবে</span>`:""}<br><span style="font-size:12px">আবেদন: ${fmtTime(a.created_at)}</span></div>`;
 }
 async function loadAdmits(){
-  const box = $("#admitBox"); if(!box) return;
+  const box = $("#admitBox"); if(!box) return; await loadProgs();
   let list;
   try{ list = await rpc("admin_admissions",{p_token:TOKEN,p_status:"pending"}); }
   catch(ex){ box.innerHTML = '<div class="card err">ভর্তির আবেদন লোড হয়নি: '+esc(ex.message)+' — ভর্তি+বেতনের SQL চালানো হয়েছে তো?</div>'; return; }
-  setBadge("#admNav","students",list.length);
+  rpc("prog_admin_count",{p_token:TOKEN}).catch(()=>0).then(n=>setBadge("#admNav","students",list.length+(+n||0)));
   const taken = [];
   box.innerHTML = `<div class="card" style="border-left:5px solid var(--orange)">
     <div class="row between"><h3 style="margin:0">📝 ভর্তির আবেদন ${list.length?`<span class="chip warn">${list.length}টা নতুন</span>`:""}</h3>
@@ -2010,14 +2626,14 @@ const ymShort = ym => { const [y,m] = String(ym).split("-"); return BN_MON[+m-1]
 function ymAdd(ym, k){ let [y,m] = ym.split("-").map(Number); m += k; while(m>12){m-=12;y++;} while(m<1){m+=12;y--;} return y+"-"+String(m).padStart(2,"0"); }
 function ymRange(a, b){ const out=[]; if(!a || a>b) return out; let x=a; while(x<=b && out.length<60){ out.push(x); x=ymAdd(x,1); } return out; }
 const tk = n => "৳" + bnNum(Math.round(+n||0).toLocaleString("en-IN"));
-const KIND = {monthly:"মাসিক বেতন", admission:"ভর্তি ফি", other:"অন্যান্য"};
+const KIND = {monthly:"মাসিক বেতন", admission:"ভর্তি ফি", other:"অন্যান্য", program:"প্রোগ্রাম ফি"};
 const METHOD = {cash:"ক্যাশ", bkash:"বিকাশ", nagad:"নগদ", bank:"ব্যাংক"};
 let FEES = null;
 function feeCfg(batch, fees=FEES){ return ((fees||{}).batches||{})[batch] || {}; }
 function feeStart(st, cfg){ return st.fee_from || cfg.start || null; }
 function paidSet(pays){ const s = new Set(); (pays||[]).forEach(p => (p.months||[]).forEach(m => s.add(m))); return s; }
-function dueList(st, cfg, upto=ymNow()){ const from = feeStart(st,cfg) || upto, paid = paidSet(st.payments); return ymRange(from, upto).filter(m => !paid.has(m)); }
-function payFor(p){ return p.kind==="monthly" ? "মাসিক বেতন — " + (p.months||[]).map(ymName).join(", ") : (KIND[p.kind]||p.kind) + (p.kind==="other" && p.note ? " — "+p.note : ""); }
+function dueList(st, cfg, upto=ymNow()){ if(st.no_monthly) return []; const from = feeStart(st,cfg) || upto, paid = paidSet(st.payments); return ymRange(from, upto).filter(m => !paid.has(m)); }
+function payFor(p){ if(p.kind==="program") return p.note && !/^TrxID/.test(p.note) ? p.note : "প্রোগ্রাম ফি" + (p.prog_title ? " — " + p.prog_title + (p.prog_opt ? " (" + p.prog_opt + ")" : "") : ""); return p.kind==="monthly" ? "মাসিক বেতন — " + (p.months||[]).map(ymName).join(", ") : (KIND[p.kind]||p.kind) + (p.kind==="other" && p.note ? " — "+p.note : ""); }
 function receiptText(p){
   return `🧾 ${COACHING.name} — টাকা প্রাপ্তির রসিদ\nরসিদ নং: ${p.receipt_no}\nতারিখ: ${fmtDate(p.paid_on)}\nনাম: ${p.name} (রোল ${p.roll}${p.batch?", "+p.batch:""})\nবাবদ: ${payFor(p)}\nপরিমাণ: ${tk(p.amount)} (${METHOD[p.method]||p.method})${p.note&&p.kind!=="other"?"\nনোট: "+p.note:""}\nধন্যবাদ। — ${COACHING.name}, ${COACHING.whatsapp}`;
 }
@@ -2087,6 +2703,7 @@ async function admFees(){
   $("#fQ").oninput = paintFeeList;
 }
 function feeState(st, cfg){
+  if(st.no_monthly) return "na";
   const start = feeStart(st, cfg);
   if(start && FM < start) return "na";
   return paidSet(st.payments).has(FM) ? "paid" : "due";
@@ -2103,7 +2720,7 @@ function paintFeeList(){
     const p = st.payments.find(x => (x.months||[]).includes(FM));
     return `<tr style="cursor:pointer" onclick="feeStu('${esc(st.roll)}')"><td><b>${esc(st.roll)}</b></td>
       <td>${esc(st.name)||"<i>(নাম নেই)</i>"}${dl.length>1?`<div style="font-size:12px;color:var(--red)">মোট বকেয়া ${bnNum(dl.length)} মাস</div>`:""}</td>
-      <td style="text-align:right;white-space:nowrap">${s==="paid"?`<span class="chip">✅ ${tk(p.amount/(p.months.length||1))}</span>`:s==="due"?'<span class="chip" style="background:#fdeaea;color:var(--red)">❌ বকেয়া</span>':'<span class="muted" style="font-size:12px">ভর্তির আগে</span>'}</td></tr>`;
+      <td style="text-align:right;white-space:nowrap">${s==="paid"?`<span class="chip">✅ ${tk(p.amount/(p.months.length||1))}</span>`:s==="due"?'<span class="chip" style="background:#fdeaea;color:var(--red)">❌ বকেয়া</span>':'<span class="muted" style="font-size:12px">${st.no_monthly?"বেতন নেই":"ভর্তির আগে"}</span>'}</td></tr>`;
   }).join("") + "</table>" : '<p class="muted" style="margin-top:10px">এই ব্যাচে কেউ নেই।</p>';
 }
 function paintFeeDue(){
@@ -2209,6 +2826,7 @@ async function feeStu(roll){
         <td><b>${tk(p.amount)}</b> <span class="muted" style="font-size:12px">${esc(METHOD[p.method]||p.method)}</span><div class="muted" style="font-size:12px">${esc(p.receipt_no)} • ${fmtShort(p.paid_on)}<br>${esc(payFor(p))}</div></td>
         <td style="text-align:right;white-space:nowrap"><button class="btn sm sec" onclick="downloadReceipt(REC[${p.id}])">🧾</button> <button class="btn sm danger" onclick="delPay(${p.id},'${esc(st.roll)}')">🗑</button></td></tr>`).join("")}</table>`
       : '<div class="muted">এখনো কোনো পেমেন্ট নেই।</div>'}</div>
+    <div class="card"><label style="display:flex;gap:10px;align-items:center;margin:0"><input type="checkbox" id="pNoMon" style="width:22px;height:22px" ${st.no_monthly?"checked":""}> মাসিক বেতন নেই (শুধু প্রোগ্রাম / বিশেষ ছাড়)</label></div>
     <div class="card"><details><summary class="muted">⚙️ এই স্টুডেন্টের বেতন শুরুর মাস</summary>
       <input type="month" id="pFrom" value="${esc(st.fee_from||"")}" style="margin-top:10px">
       <div class="hint">খালি রাখলে ব্যাচের শুরুর মাস (${cfg.start?ymName(cfg.start):"সেট করা নেই"}) ধরা হবে।</div>
@@ -2235,6 +2853,7 @@ async function feeStu(roll){
       showReceipt(p);
     }catch(ex){ toast(ex.message); b.disabled = false; }
   };
+  $("#pNoMon").onchange = async e => { try{ await rpc("admin_set_no_monthly",{p_token:TOKEN,p_roll:st.roll,p_val:e.target.checked}); toast("সেভ হয়েছে ✅"); feeStu(st.roll); }catch(ex){ toast(ex.message); } };
   $("#pFromSave").onclick = async () => {
     try{ await rpc("admin_set_fee_from",{p_token:TOKEN,p_roll:st.roll,p_month:$("#pFrom").value||""}); toast("সেভ হয়েছে ✅"); feeStu(st.roll); }catch(ex){ toast(ex.message); }
   };
@@ -2278,6 +2897,9 @@ async function stuFees(){
     [...paid].filter(m => m > now).sort().forEach(m => months.push(m));   // আগাম দেওয়া মাস
     const reqs = (f.requests||[]).filter(r => r.status==="pending" || Date.now()-new Date(r.decided_at||r.created_at) < 14*864e5);
     const pend = new Set(); reqs.filter(r=>r.status==="pending").forEach(r => (r.months||[]).forEach(m => pend.add(m)));
+    if(f.no_monthly){ box.innerHTML = f.payments.length ? `<div class="card" style="margin-top:14px"><h3>🧾 আমার রসিদ</h3><table class="tbl">${f.payments.map(p=>`<tr>
+        <td><b>${tk(p.amount)}</b><div class="muted" style="font-size:12px">${esc(p.receipt_no)} • ${fmtShort(p.paid_on)}<br>${esc(payFor(p))}</div></td>
+        <td style="text-align:right"><button class="btn sm sec" onclick="downloadReceipt(REC[${p.id}])">⬇️ রসিদ</button></td></tr>`).join("")}</table></div>` : ""; return; }
     box.innerHTML = `<div class="card" style="margin-top:14px"><h3>💳 আমার বেতন</h3>
       ${dl.length ? `<div style="color:var(--red);font-weight:700">বকেয়া: ${dl.map(ymName).join(", ")}${cfg.monthly?" ("+tk(cfg.monthly*dl.length)+")":""}</div>` : '<div style="color:var(--g3);font-weight:700">✅ সব বেতন পরিশোধিত</div>'}
       <div class="mchips" style="margin-top:10px">${months.map(m=>`<button type="button" disabled class="${paid.has(m)?"paid":pend.has(m)?"":"due"}">${ymShort(m)}${paid.has(m)?" ✓":pend.has(m)?" ⏳":""}</button>`).join("")}</div>
