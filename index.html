@@ -884,6 +884,8 @@ details summary{cursor:pointer}
 .crc .go{font-size:22px;color:var(--mute);line-height:1}
 .cr-bar{height:7px;background:#eef1f4;border-radius:9px;overflow:hidden;margin:9px 0 3px}
 .cr-bar i{display:block;height:100%;background:var(--g2);border-radius:9px}
+.axf{cursor:pointer;display:flex;align-items:center;gap:12px}.axf .axi{font-size:26px}.axf b{font-size:16.5px}.axf .axa{font-size:22px;color:var(--mute)}
+.axbox{scroll-margin-top:110px}.axcrumb{margin:4px 2px 10px;font-size:14px;line-height:1.7}.axcrumb a{color:var(--g3,#1a7f5a);font-weight:600;text-decoration:none}.axcrumb span{color:var(--mute)}
 .fl-row{scroll-margin-top:110px;display:flex;align-items:center;gap:10px;padding:11px 2px;border-top:1px solid var(--line)}
 .fl-row.has{cursor:pointer}
 .fl-row .no{font-size:12px;color:var(--mute);min-width:56px;white-space:nowrap}
@@ -1775,6 +1777,124 @@ async function delStu(roll){
 }
 function copyText(t){ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("কপি হয়েছে ✅")).catch(()=>{ const a=document.createElement("textarea"); a.value=t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); toast("কপি হয়েছে ✅"); }); }
 
+/* ================================================================
+   📂 অ্যাডমিন: সব পরীক্ষা ফোল্ডারে — ব্যাচ → বিষয় (বোটানি/জুলজি) → অধ্যায় → পরীক্ষা
+   (অফলাইন রেজাল্ট, অনলাইন MCQ-র ব্যাচ/প্যাকেজ/লাইভ পরীক্ষা, লিখিত CQ — সবখানে একই নিয়ম)
+   ================================================================ */
+const AXN = {}, AXP = {};
+const axNorm = x => String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+/* এখন কোন ব্যাচ কোন ক্লাসে (HSC জুলাই থেকে নতুন বর্ষ, SSC জানুয়ারি থেকে) */
+function axClassOf(b){
+  const m = String(b).match(/^(HSC|SSC)\W*(\d{2})/i); if(!m) return "";
+  const y = +m[2], d = new Date(), yy = d.getFullYear() % 100;
+  if(m[1].toUpperCase() === "HSC"){ const k = y - (yy + (d.getMonth() >= 6 ? 1 : 0)); return k === 0 ? "HSC 2nd Year" : k === 1 ? "HSC 1st Year" : k < 0 ? "পাস করা ব্যাচ" : ""; }
+  const c = 10 - (y - (yy + 1)); return c > 10 ? "পাস করা ব্যাচ" : c >= 6 ? "Class " + c : "";
+}
+/* ব্যাচের লেখা → ফোল্ডার ("HSC'27 Revision" প্রোগ্রামও HSC'27-এর ভেতরে) */
+function axBatchOf(s){
+  const n = axNorm(s); if(!n) return "__other";
+  const base = COACHING.batches.find(b => n === axNorm(b)) || COACHING.batches.find(b => n.startsWith(axNorm(b)));
+  if(base) return base;
+  return allBatches().find(b => axNorm(b) === n) || "__other";
+}
+function axKeys(e, kind){
+  if(kind === "off") return [axBatchOf(e.batch)];
+  if(e.audience === "package") return ["__pkg"];
+  if(e.audience !== "batch") return ["__free"];
+  const L = [...new Set((e.batches || []).map(axBatchOf))];
+  return L.length ? L : ["__all"];
+}
+const AX_SP = {__all:["👥","সব ব্যাচ (আমার সব স্টুডেন্ট)"], __pkg:["📦","প্যাকেজের পরীক্ষা"], __free:["🆓","ফ্রি পরীক্ষা (লাইভ / আসছে / খসড়া)"], __other:["📁","অন্যান্য (ব্যাচ দেওয়া নেই)"]};
+function axBatchName(k){ if(AX_SP[k]) return AX_SP[k]; const c = axClassOf(k); return ["🎓", k + (c ? " — " + c : "")]; }
+/* বিষয় ও অধ্যায় — অধ্যায়ের ট্যাগ থেকে; ট্যাগ না থাকলে নাম/বিষয়ের লেখায় অধ্যায়ের নাম খুঁজে */
+function axPlace(e, T){
+  let chs = (e.chs || e.chapters || []).filter(c => T.byName[c]);
+  if(!chs.length){ const txt = (e.subject || "") + " " + (e.title || ""); chs = Object.keys(T.byName).filter(c => txt.includes(c)).sort((a, b) => b.length - a.length).slice(0, 1); }
+  if(!chs.length) return {s:"__none", c:String(e.subject || "").trim() || "বিষয় লেখা নেই"};
+  return {s:T.byName[chs[0]].tk, c:chs.length > 1 ? "__multi" : chs[0]};
+}
+function axSubName(k, T){
+  if(k === "__none") return ["🏷️", "অধ্যায় ট্যাগ দেওয়া নেই"];
+  for(const L of T.levels){ const t = L.tabs.find(x => x.k === k); if(t){ const lab = t.label === L.k ? "জীববিজ্ঞান (" + L.k + ")" : t.label;
+    return /^\p{Extended_Pictographic}/u.test(lab) ? [lab.split(" ")[0], lab.slice(lab.indexOf(" ") + 1)] : ["📗", lab]; } }
+  return ["📗", k];
+}
+function axChName(k, sk, T){
+  if(k === "__multi") return ["📚", "একাধিক অধ্যায় / মডেল টেস্ট"];
+  if(sk === "__none") return ["📄", k];
+  for(const L of T.levels){ const t = L.tabs.find(x => x.k === sk); if(t){ const i = t.chs.indexOf(k); if(i >= 0) return ["📖", "অধ্যায় " + BN_DIGITS(i + 1) + ": " + k]; } }
+  return ["📖", k];
+}
+function axChIdx(k, sk, T){ for(const L of T.levels){ const t = L.tabs.find(x => x.k === sk); if(t){ const i = t.chs.indexOf(k); return i >= 0 ? i : 999; } } return 999; }
+function axOrder(level, k, T){
+  if(level === 0){ const i = allBatches().indexOf(k); return i >= 0 ? i : 100 + Object.keys(AX_SP).indexOf(k); }
+  if(level === 1){ if(k === "__none") return 9999; let n = 0; for(const L of T.levels) for(const t of L.tabs){ if(t.k === k) return n; n++; } return 999; }
+  return 0;
+}
+const axWhen = e => new Date(e.exam_date || e.starts_at || e.created_at || 0).getTime() || 0;
+/* kind: off / on / cq • list: পরীক্ষা • card: এক পরীক্ষার কার্ড • ফেরত দেয় HTML */
+function axNav(kind, list, card){
+  const N = AXN[kind] || (AXN[kind] = {b:null, s:null, c:null, opts:[]}), T = flTree(), rows = [];
+  list.forEach(e => { const p = axPlace(e, T); axKeys(e, kind).forEach(b => rows.push({e, b, s:p.s, c:p.c})); });
+  let R = rows;
+  if(N.b != null && !(R = rows.filter(r => r.b === N.b)).length){ N.b = N.s = N.c = null; R = rows; }
+  if(N.s != null){ const X = R.filter(r => r.s === N.s); if(X.length) R = X; else N.s = N.c = null; }
+  if(N.c != null){ const X = R.filter(r => r.c === N.c); if(X.length) R = X; else N.c = null; }
+  const depth = N.b == null ? 0 : N.s == null ? 1 : N.c == null ? 2 : 3;
+  /* উপরে পথ: সব ব্যাচ › HSC'27 › বোটানি › অধ্যায় */
+  const crumbs = [`<a href="#" onclick="axUp('${kind}',0);return false">📂 সব ব্যাচ</a>`];
+  if(depth >= 1) crumbs.push(`<a href="#" onclick="axUp('${kind}',1);return false">${esc(axBatchName(N.b).join(" "))}</a>`);
+  if(depth >= 2) crumbs.push(`<a href="#" onclick="axUp('${kind}',2);return false">${esc(axSubName(N.s, T).join(" "))}</a>`);
+  if(depth >= 3) crumbs.push(`<b>${esc(axChName(N.c, N.s, T)[1])}</b>`);
+  let body;
+  if(depth === 3){
+    const L = R.map(r => r.e).sort((a, b) => axWhen(b) - axWhen(a) || b.id - a.id);
+    body = `<div class="muted" style="margin:2px 2px 10px">${BN_DIGITS(L.length)}টি পরীক্ষা • নতুনগুলো আগে</div>` + L.map(card).join("");
+  } else {
+    const key = r => depth === 0 ? r.b : depth === 1 ? r.s : r.c, G = new Map();
+    if(depth === 0) COACHING.batches.forEach(b => G.set(b, []));   /* নতুন/খালি ব্যাচও ফোল্ডার হিসেবে দেখাবে */
+    R.forEach(r => { const k = key(r); if(!G.has(k)) G.set(k, []); G.get(k).push(r.e); });
+    const keys = [...G.keys()].sort((a, b) => depth === 2
+      ? ((a === "__multi") - (b === "__multi")) || (axChIdx(a, N.s, T) - axChIdx(b, N.s, T)) || String(a).localeCompare(String(b), "bn", {numeric:true})
+      : axOrder(depth, a, T) - axOrder(depth, b, T) || String(a).localeCompare(String(b)));
+    N.opts = keys;
+    body = keys.map((k, i) => {
+      const L = G.get(k), [ic, nm] = depth === 0 ? axBatchName(k) : depth === 1 ? axSubName(k, T) : axChName(k, N.s, T);
+      const live = L.filter(e => e.status === "live").length, last = Math.max(...L.map(axWhen));
+      const todo = L.reduce((s, e) => s + Math.max(0, (+e.submitted || 0) - (+e.checked || 0) - (+e.approved || 0)), 0);
+      if(!L.length) return `<div class="card axf" style="opacity:.6" onclick="toast('এই ব্যাচে এখনো কোনো পরীক্ষা নেই')"><div class="axi">${ic}</div>
+        <div style="flex:1;min-width:0"><b>${esc(nm)}</b><div class="muted">এখনো কোনো পরীক্ষা নেই</div></div></div>`;
+      return `<div class="card axf" onclick="axGo('${kind}',${i})"><div class="axi">${ic}</div>
+        <div style="flex:1;min-width:0"><b>${esc(nm)}</b><div class="muted">${BN_DIGITS(L.length)}টি পরীক্ষা${live ? " • 🔴 " + BN_DIGITS(live) + "টি লাইভ" : ""}${todo ? " • 🆕 " + BN_DIGITS(todo) + "টা খাতা বাকি" : ""}${last ? " • সর্বশেষ " + fmtDate(new Date(last)) : ""}</div></div>
+        <div class="axa">›</div></div>`;
+    }).join("") || '<div class="card muted">কিছু নেই।</div>';
+    if(depth === 0) body += `<div class="row" style="gap:8px;flex-wrap:wrap;margin:4px 0 8px"><button class="btn sm orange" onclick="axAddBatch('${kind}')">➕ নতুন ব্যাচ যোগ করো</button>
+      <button class="btn sm ghost" onclick="admBatches()">🏷️ ব্যাচের তালিকা সাজাও / সরাও</button></div>`;
+  }
+  return `<div id="ax_${kind}" class="axbox"><div class="axcrumb">${crumbs.join(' <span>›</span> ')}</div>${body}</div>`;
+}
+/* পরীক্ষার পাতা থেকেই নতুন ব্যাচ — একই ব্যাচের তালিকায় যোগ হয় (হাজিরা, বেতন, ভর্তি ফর্ম সব জায়গায়) */
+function axAddBatch(kind){
+  sheet(`<h3>➕ নতুন ব্যাচ</h3><div class="muted">এখন আছে: ${esc(COACHING.batches.join(", "))}</div>
+    <label>ব্যাচের নাম</label><input id="axBNew" placeholder="যেমন HSC'29 বা SSC'30" autocapitalize="characters">
+    <div class="hint">HSC বা SSC, তারপর ' আর সালের শেষ দুই অঙ্ক। রোল নিজে থেকে হবে: HSC'29 → 29001, SSC'30 → 130001। নতুন ব্যাচ হাজিরা, বেতন, ভর্তি ফর্ম আর পরীক্ষা — সব জায়গায় দেখাবে।</div>
+    <button class="btn" id="axBOk">💾 যোগ করো</button><button class="btn ghost" onclick="closeSheet()">বাতিল</button><div id="axBMsg"></div>`);
+  $("#axBOk").onclick = async () => {
+    let v = $("#axBNew").value.trim().replace(/[‘’`´]/g,"'").replace(/\s+/g,"").toUpperCase();
+    const m = v.match(/^(HSC|SSC)'?(\d{2})$/); if(!m){ $("#axBMsg").innerHTML = '<div class="err">এভাবে লেখো: HSC\'29 বা SSC\'30</div>'; return; }
+    v = m[1] + "'" + m[2];
+    if(COACHING.batches.includes(v)){ $("#axBMsg").innerHTML = '<div class="err">এই ব্যাচ আগেই আছে</div>'; return; }
+    try{
+      const r = await rpc("admin_batches_save", {p_token:TOKEN, p_list:[...COACHING.batches, v]});
+      COACHING.batches.splice(0, COACHING.batches.length, ...r); store.set("bn_batches", JSON.stringify(r));
+      closeSheet(); toast("✅ " + v + " যোগ হয়েছে"); if(AXP[kind]) AXP[kind]();
+    }catch(ex){ $("#axBMsg").innerHTML = '<div class="err">' + esc(ex.message) + '</div>'; }
+  };
+}
+function axJump(kind){ AXP[kind](); const el = $("#ax_" + kind); if(el) el.scrollIntoView({block:"start"}); }
+function axGo(kind, i){ const N = AXN[kind], k = N.opts[i]; if(N.b == null) N.b = k; else if(N.s == null) N.s = k; else N.c = k; axJump(kind); }
+function axUp(kind, lv){ const N = AXN[kind]; if(lv < 1) N.b = null; if(lv < 2) N.s = null; if(lv < 3) N.c = null; axJump(kind); }
+
 async function admOffline(){
   const today = new Date().toISOString().slice(0,10);
   await pkgCfg(); await loadProgs();
@@ -1792,7 +1912,7 @@ async function admOffline(){
       <button class="btn" id="eSave">রেজাল্ট প্রকাশ করো</button><div id="eMsg"></div>
       <p class="hint">টিপস: Claude দিয়ে OMR কাটানোর পর রেজাল্ট এই ফরম্যাটে চেয়ে নিলে সরাসরি পেস্ট করে দিতে পারবে।</p>
     </div>
-    <div class="sec-title">সব পরীক্ষা</div><div id="eList"><div class="spin"></div></div>`;
+    <div class="sec-title">সব পরীক্ষা — ব্যাচ › বিষয় › অধ্যায়</div><div id="eList"><div class="spin"></div></div>`;
   $("#eSave").onclick = async () => {
     const rows = parseLines($("#eR").value).filter(c=>/\d/.test(c[0]||"") && c[1]!==undefined && !isNaN(parseFloat(c[1])))
       .map(c=>({roll:c[0],marks:parseFloat(c[1]),correct:c[2]&&!isNaN(parseInt(c[2]))?parseInt(c[2]):null,wrong:c[3]&&!isNaN(parseInt(c[3]))?parseInt(c[3]):null}));
@@ -1813,15 +1933,23 @@ async function admOffline(){
 }
 async function loadExams(){
   try{
-    const ex = await rpc("admin_exams",{p_token:TOKEN});
-    $("#eList").innerHTML = ex.length ? ex.map(e=>`<div class="card">
+    EX_ADM = await rpc("admin_exams",{p_token:TOKEN});
+    exPaint();
+  }catch(ex){ $("#eList").innerHTML='<div class="err">'+esc(ex.message)+'</div>'; }
+}
+let EX_ADM = [];
+AXP.off = () => exPaint();
+function exPaint(){
+  const box = $("#eList"); if(!box) return;
+  box.innerHTML = EX_ADM.length ? axNav("off", EX_ADM, offExCard) : '<div class="card muted">এখনো কোনো পরীক্ষা নেই।</div>';
+}
+function offExCard(e){
+  return `<div class="card">
       <div class="row between"><div><b>${esc(e.title)}</b><div class="muted">${esc(e.subject)} ${e.subject?"•":""} ${fmtDate(e.exam_date)} ${e.batch?"• "+esc(e.batch):""}</div></div></div>
       ${exChLine(e)}
       <div class="grid4"><div><b>${e.participants}</b><span>জন</span></div><div><b>${num(e.highest)}</b><span>সর্বোচ্চ</span></div><div><b>${num(e.average)}</b><span>গড়</span></div><div><b>${num(e.total_marks)}</b><span>মোট</span></div></div>
       <div class="row" style="margin-top:12px;gap:8px"><button class="btn sm sec" onclick="examDetail(${e.id},this)">📋 মেধাক্রম দেখো</button>
-      <button class="btn sm danger" onclick="delExam(${e.id})">🗑 মুছো</button></div><div id="ed${e.id}"></div></div>`).join("")
-      : '<div class="card muted">এখনো কোনো পরীক্ষা নেই।</div>';
-  }catch(ex){ $("#eList").innerHTML='<div class="err">'+esc(ex.message)+'</div>'; }
+      <button class="btn sm danger" onclick="delExam(${e.id})">🗑 মুছো</button></div><div id="ed${e.id}"></div></div>`;
 }
 async function examDetail(id){
   const box=$("#ed"+id); if(box.innerHTML){ box.innerHTML=""; return; }
@@ -3708,6 +3836,7 @@ async function oeAdm(){
   }catch(ex){ $("#aexBody").innerHTML = '<div class="err">'+esc(ex.message)+'<br>অনলাইন পরীক্ষার SQL (online-exam.sql) চালানো হয়েছে তো?</div>'; return; }
   oePaint();
 }
+AXP.on = () => oePaint();
 function oeFolder(k){ OE_FOLDER = k; const S = TR.ad; S.lv = null; S.tab = null; S.ch = null; oePaint(); window.scrollTo(0, 0); }
 function oePaint(){
   const box = $("#aexBody"); if(!box) return;
@@ -3740,7 +3869,7 @@ function oePaint(){
     <p class="hint">টিপস: প্রশ্নের PDF বা লেখা Claude-কে দিয়ে “পোর্টালে পরীক্ষা বানাও” বললে সরাসরি এখানে চলে আসবে।</p>
     <button class="btn sec" onclick="openExams()">👀 স্টুডেন্টরা যেভাবে দেখবে</button>
     <div style="margin-top:14px">${bars}</div>
-    ${rest.length ? `<h3 style="margin:16px 2px 8px">📋 ব্যাচ, প্যাকেজ ও লাইভ পরীক্ষা</h3>${rest.map(oeCard).join("")}` : ""}
+    ${rest.length ? `<h3 style="margin:16px 2px 8px">📋 ব্যাচ, প্যাকেজ ও লাইভ পরীক্ষা</h3>${axNav("on", rest, oeCard)}` : ""}
     ${!OE_LIST.length ? '<div class="card muted">এখনো কোনো অনলাইন পরীক্ষা নেই। উপরের বাটন চেপে প্রথম পরীক্ষাটা বানাও।</div>' : ""}`;
 }
 function oePromo(id){
@@ -4434,8 +4563,16 @@ async function cqAdm(){
     <div id="cqStore"></div><div id="cqList"><div class="spin"></div></div>`;
   cqStorage();
   try{
-    [CQ_LIST] = await Promise.all([rpc("cq_admin_list", {p_token:TOKEN}), pkgLinksLoad()]);
-    $("#cqList").innerHTML = CQ_LIST.length ? CQ_LIST.map(e => { const todo = e.submitted - e.checked - e.approved;
+    [CQ_LIST] = await Promise.all([rpc("cq_admin_list", {p_token:TOKEN}), pkgLinksLoad(), pkgCfg()]);
+    cqPaintList();
+  }catch(ex){ $("#cqList").innerHTML = '<div class="err">' + esc(ex.message) + '<br>লিখিত পরীক্ষার SQL (cq-exam.sql) চালানো হয়েছে তো?</div>'; }
+}
+AXP.cq = () => cqPaintList();
+function cqPaintList(){
+  const box = $("#cqList"); if(!box) return;
+  box.innerHTML = CQ_LIST.length ? axNav("cq", CQ_LIST, cqAdmCard) : '<div class="card muted">এখনো কোনো লিখিত পরীক্ষা নেই। উপরের বাটন চেপে প্রথমটা বানাও।</div>';
+}
+function cqAdmCard(e){ const todo = e.submitted - e.checked - e.approved;
       return `<div class="card">
       <div class="row" style="gap:6px;flex-wrap:wrap">${OE_ST[e.status]}${admAudChip(e,"cq")}<span class="chip org">✍️ লিখিত</span></div>
       <b style="display:block;font-size:17px;margin-top:6px">${esc(e.title)}</b><div class="muted">${esc(e.subject||"")}</div>
@@ -4447,10 +4584,7 @@ async function cqAdm(){
         <button class="btn sm sec" onclick="cqEdit(${e.id})">✏️ এডিট</button>
         <button class="btn sm sec" onclick="cqPromo(${e.id})">📢 প্রচার</button>
         <button class="btn sm sec" onclick="cqEdit(${e.id},true)">📑 কপি</button>
-        <button class="btn sm danger" onclick="cqDel(${e.id})">🗑</button></div></div>`; }).join("")
-      : '<div class="card muted">এখনো কোনো লিখিত পরীক্ষা নেই। উপরের বাটন চেপে প্রথমটা বানাও।</div>';
-  }catch(ex){ $("#cqList").innerHTML = '<div class="err">' + esc(ex.message) + '<br>লিখিত পরীক্ষার SQL (cq-exam.sql) চালানো হয়েছে তো?</div>'; }
-}
+        <button class="btn sm danger" onclick="cqDel(${e.id})">🗑</button></div></div>`; }
 async function cqStorage(){
   const box = $("#cqStore"); if(!box) return;
   let s; try{ s = await rpc("cq_admin_storage", {p_token:TOKEN}); }catch(e){ box.innerHTML = ""; return; }
