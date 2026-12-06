@@ -5971,15 +5971,35 @@ function dqPaint(sel){
   box.innerHTML = head + h;
 }
 function dqSetLv(lv){ DQ_LV = lv; store.set("bn_dq_lv", lv); Object.keys(DQ_BOXES).forEach(dqPaint); }
+/* লগইন ছাড়া উত্তর দিলে আগে নাম চাই (একবার লিখলে ফোনে মনে থাকে) */
+function dqAskName(id, i){
+  sheet(`<h3>✍️ তোমার নাম লেখো</h3>
+    <div class="muted" style="font-size:13.5px">উত্তর দেওয়ার আগে নামটা লেখো — একবারই লাগবে। পোর্টালে লগইন করা থাকলে নাম লাগে না।</div>
+    <label>নাম</label><input id="dqNm" maxlength="60" autocomplete="name" placeholder="যেমন: Rahim Uddin" value="${esc(store.get("bn_dq_name") || "")}">
+    <button class="btn" id="dqNmOk">✅ উত্তর জমা দাও</button><button class="btn ghost" onclick="closeSheet()">বাতিল</button>`);
+  const inp = $("#dqNm"); setTimeout(() => inp.focus(), 150);
+  const go = () => {
+    const v = inp.value.replace(/\s+/g, " ").trim();
+    if(v.length < 2){ toast("পুরো নাম লেখো"); inp.focus(); return; }
+    store.set("bn_dq_name", v); closeSheet(); dqAns(id, i);
+  };
+  $("#dqNmOk").onclick = go;
+  inp.onkeydown = ev => { if(ev.key === "Enter") go(); };
+}
 async function dqAns(id, i, btn){
+  const tok = exTok(), nm = store.get("bn_dq_name") || "";
+  if(!tok && nm.trim().length < 2){ dqAskName(id, i); return; }
   document.querySelectorAll("#dqBox .dq-opt").forEach(b => b.disabled = true);
   if(btn) btn.style.borderColor = "var(--g2)";
   try{
-    const r = await rpc("dq_answer", {p_id:id, p_dev:dqDev(), p_choice:i});
+    const r = await rpc("dq_answer", {p_id:id, p_dev:dqDev(), p_choice:i, p_token:tok, p_name:nm || null});
     const x = ((DQ && DQ.items) || []).find(q => q.id === id);
     if(x) Object.assign(x, {mine:r.mine, ans:r.ans, expl:r.expl, stats:r.stats, n:(r.stats || {}).n});
     Object.keys(DQ_BOXES).forEach(dqPaint);
-  }catch(e){ toast(e.message); DQ = null; Object.keys(DQ_BOXES).forEach(s => dqLoad(s, DQ_BOXES[s])); }
+  }catch(e){
+    if(String(e.message).includes("NEED_NAME")){ document.querySelectorAll("#dqBox .dq-opt").forEach(b => b.disabled = false); dqAskName(id, i); return; }
+    toast(e.message); DQ = null; Object.keys(DQ_BOXES).forEach(s => dqLoad(s, DQ_BOXES[s]));
+  }
 }
 async function dqShare(){
   const items = (DQ && DQ.items) || []; let lv = dqMyLv(); if(!items.find(x => x.lv === lv)) lv = (items[0] || {}).lv;
@@ -6012,7 +6032,7 @@ function dqAdmPaint(){
   const L = DQA[DQA_LV] || {left:0, total:0, queue:[], history:[]}, cfg = DQA.cfg || {}, t = L.today;
   const keep = $("#dqTx") ? $("#dqTx").value : "";
   let h = `<div class="card"><div class="row between"><h3 style="margin:0">🧠 আজকের প্রশ্ন</h3><span class="chip ${cfg.on === false ? "warn" : ""}">${cfg.on === false ? "⏸️ বন্ধ" : "✅ চালু"}</span></div>
-    <div class="muted" style="font-size:13px">পাবলিক হোম পেজে প্রতিদিন একটা MCQ — লগইন ছাড়াই উত্তর। প্রশ্নগুলো একসাথে পেস্ট করে রাখো, প্রতিদিন রাত ১২টায় নিজে থেকে পরেরটা আসবে।</div>`;
+    <div class="muted" style="font-size:13px">পাবলিক হোম পেজে প্রতিদিন একটা MCQ — লগইন থাকলে রোল দিয়ে, না থাকলে নাম লিখে উত্তর। প্রশ্নগুলো একসাথে পেস্ট করে রাখো, প্রতিদিন রাত ১২টায় নিজে থেকে পরেরটা আসবে।</div>`;
   (DQA.warn || []).forEach(w => h += `<div class="err">⚠️ ${esc(w.lv)}-এর আর মাত্র ${BN_DIGITS(w.left)}টা প্রশ্ন বাকি (${BN_DIGITS(w.left)} দিনের) — নিচে নতুন প্রশ্ন পেস্ট করো।${cfg.recycle !== false ? " শেষ হলে পুরনো প্রশ্ন আবার ঘুরে আসবে।" : " শেষ হলে প্রশ্ন দেখানো বন্ধ থাকবে।"}</div>`);
   h += `<div class="seg">${["HSC","SSC"].map(l => `<button class="${l === DQA_LV ? "on" : ""}" onclick="DQA_LV='${l}';dqAdmPaint()">${l === "HSC" ? "🎓 HSC" : "🏫 SSC"} <small>(${BN_DIGITS((DQA[l] || {}).left || 0)}টা বাকি)</small></button>`).join("")}</div>`;
   if(t){
@@ -6021,7 +6041,7 @@ function dqAdmPaint(){
       ${t.img ? `<img src="${t.img}" alt="" style="max-width:100%;border-radius:10px;margin-top:6px">` : ""}
       ${(t.opts || []).map((o, i) => `<div style="font-size:14px;margin-top:3px" class="${i === t.ans ? "c-ok" : ""}">${i === t.ans ? "✓" : "•"} ${LET[i]}. ${esc(o)} <span class="muted">— ${BN_DIGITS((st.dist || [])[i] || 0)} জন</span></div>`).join("")}
       <div class="hint">👥 ${BN_DIGITS(n)} জন উত্তর দিয়েছে${n ? ` • ✅ ${BN_DIGITS(st.ok ?? 0)}% সঠিক` : ""}</div>
-      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm sec" onclick="dqEdit(${+t.id})">✏️ এডিট</button>
+      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${n ? `<button class="btn sm" onclick="dqWho(${+t.id},'${DQA.day}')">👥 কে কী দিয়েছে</button>` : ""}<button class="btn sm sec" onclick="dqEdit(${+t.id})">✏️ এডিট</button>
       ${L.left ? `<button class="btn sm ghost" onclick="dqSkip()">⏭️ আজ এটা না — পরেরটা দেখাও</button>` : ""}
       <button class="btn sm ghost" onclick="HOME=null;show('homeView')">দেখো ↗</button></div></div>`;
   } else h += `<div class="muted" style="margin-top:10px">${cfg.on === false ? "বন্ধ আছে।" : dqStart() ? `🗓️ ${fmtDate(dqStart())} থেকে শুরু হবে — তার আগে হোম পেজে দেখাবে না।` : `${DQA_LV}-এর কোনো প্রশ্ন নেই — নিচে পেস্ট করো, আজ থেকেই দেখাবে।`}</div>`;
@@ -6040,7 +6060,7 @@ function dqAdmPaint(){
       <button onclick="dqEdit(${+q.id})">✏️</button><button onclick="dqDel(${+q.id})">🗑</button></div></div>`).join("") : '<div class="muted" style="margin-top:8px">লাইনে কোনো প্রশ্ন নেই।</div>'}</details>`;
 
   h += `<details class="card"><summary style="cursor:pointer"><b>🗓️ আগের দিনগুলো</b></summary>
-    ${L.history.length ? `<table class="tbl" style="margin-top:8px">${L.history.map(x => `<tr><td class="muted" style="white-space:nowrap">${fmtShort(x.day)}</td><td>${esc(String(x.q).slice(0, 70))}</td><td style="white-space:nowrap;text-align:right">${BN_DIGITS(x.n)} জন<br><span class="c-ok">${BN_DIGITS(x.ok)}%</span></td></tr>`).join("")}</table>` : '<div class="muted" style="margin-top:8px">এখনো কিছু নেই।</div>'}</details>`;
+    ${L.history.length ? `<table class="tbl" style="margin-top:8px">${L.history.map(x => `<tr style="cursor:pointer" onclick="dqWho(${+x.qid},'${x.day}')"><td class="muted" style="white-space:nowrap">${fmtShort(x.day)}</td><td>${esc(String(x.q).slice(0, 70))}</td><td style="white-space:nowrap;text-align:right">${BN_DIGITS(x.n)} জন<br><span class="c-ok">${BN_DIGITS(x.ok)}%</span> ›</td></tr>`).join("")}</table><div class="muted" style="font-size:12.5px;margin-top:6px">কোনো দিনে ট্যাপ করলে দেখাবে কে কী উত্তর দিয়েছে।</div>` : '<div class="muted" style="margin-top:8px">এখনো কিছু নেই।</div>'}</details>`;
 
   h += `<details class="card"><summary style="cursor:pointer"><b>⚙️ সেটিং</b></summary>
     <label style="display:flex;align-items:center;gap:10px;margin-top:12px"><input type="checkbox" id="dqOn" style="width:22px;height:22px" ${cfg.on !== false ? "checked" : ""}> হোম পেজে আজকের প্রশ্ন দেখাও</label>
@@ -6068,6 +6088,28 @@ async function dqAdd(){
     const n = await rpc("dq_admin_add", {p_token:TOKEN, p_lv:DQA_LV, p_qs:qs.map(q => ({q:q.q, opts:q.opts, ans:q.ans, expl:q.expl, ch:q.ch || null}))});
     $("#dqTx").value = ""; toast(`✅ ${n}টা প্রশ্ন লাইনে যোগ হয়েছে`); DQ = null; dqAdm();
   }catch(e){ toast(e.message); b.disabled = false; }
+}
+/* 👥 কে কী উত্তর দিয়েছে */
+async function dqWho(qid, day){
+  sheet(`<h3>👥 কে কী উত্তর দিয়েছে</h3><div class="muted">লোড হচ্ছে…</div>`);
+  let r; try{ r = await rpc("dq_admin_answers", {p_token:TOKEN, p_qid:qid, p_day:day}); }
+  catch(e){ sheet(`<h3>👥 কে কী উত্তর দিয়েছে</h3><div class="err">${esc(e.message)}<br>dq-who.sql চালানো হয়েছে তো?</div><button class="btn ghost" onclick="closeSheet()">বন্ধ করো</button>`); return; }
+  const rows = r.rows || [], opts = r.opts || [], ok = rows.filter(x => x.ok).length;
+  const who = x => {
+    if(x.kind === "stu") return `<b>${esc(x.name || "")}</b> <span class="muted">— রোল ${esc(x.uid)}${x.batch ? " • " + esc(x.batch) : ""}</span>`;
+    if(x.kind === "guest") return `<b>${esc(x.name || "")}</b> <span class="muted">— বাইরের (${esc(x.uid)}${x.phone ? " • " + esc(x.phone) : ""})</span>`;
+    if(x.kind === "admin") return `<b>অ্যাডমিন</b>`;
+    return x.name ? `<b>${esc(x.name)}</b> <span class="muted">— লগইন ছাড়া</span>` : `<span class="muted">নাম জানা নেই (আগের নিয়মে)</span>`;
+  };
+  const tm = t => { try{ return new Date(t).toLocaleTimeString("bn-BD", {hour:"numeric", minute:"2-digit", timeZone:"Asia/Dhaka"}); }catch(e){ return ""; } };
+  let h = `<h3>👥 কে কী উত্তর দিয়েছে</h3><div class="muted" style="font-size:13px">${fmtDate(r.day)}</div>
+    <div style="white-space:pre-line;margin:6px 0;font-size:14.5px">${esc(r.q || "")}</div>
+    <div class="hint">সঠিক উত্তর: ${LET[r.ans] || ""}. ${esc(opts[r.ans] || "")} • 👥 ${BN_DIGITS(rows.length)} জন • ✅ ${BN_DIGITS(ok)} জন সঠিক</div>`;
+  h += rows.length ? `<table class="tbl" style="margin-top:8px">${rows.map((x, i) => `<tr><td class="muted">${BN_DIGITS(i + 1)}</td><td>${who(x)}<div class="muted" style="font-size:12px">${tm(x.at)}</div></td>
+      <td style="white-space:nowrap;text-align:right" class="${x.ok ? "c-ok" : ""}">${x.ok ? "✓" : "✗"} ${LET[x.choice] || ""}. ${esc(String(opts[x.choice] || "").slice(0, 24))}</td></tr>`).join("")}</table>`
+    : `<div class="muted" style="margin-top:8px">কেউ উত্তর দেয়নি।</div>`;
+  h += `<button class="btn ghost" onclick="closeSheet()">বন্ধ করো</button>`;
+  sheet(h);
 }
 async function dqMove(id, to){ try{ await rpc("dq_admin_move", {p_token:TOKEN, p_id:id, p_to:to}); dqAdm(); }catch(e){ toast(e.message); } }
 async function dqDel(id){
