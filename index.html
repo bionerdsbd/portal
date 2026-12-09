@@ -886,6 +886,29 @@ details summary{cursor:pointer}
 .cr-bar i{display:block;height:100%;background:var(--g2);border-radius:9px}
 .axf{cursor:pointer;display:flex;align-items:center;gap:12px}.axf .axi{font-size:26px}.axf b{font-size:16.5px}.axf .axa{font-size:22px;color:var(--mute)}
 .axbox{scroll-margin-top:110px}.axcrumb{margin:4px 2px 10px;font-size:14px;line-height:1.7}.axcrumb a{color:var(--g3,#1a7f5a);font-weight:600;text-decoration:none}.axcrumb span{color:var(--mute)}
+.pr-hub{display:flex;gap:12px;align-items:center;cursor:pointer;border:1.5px solid #cfe8d6}
+.pr-ic{font-size:30px;width:48px;height:48px;border-radius:14px;background:#eaf6ee;display:flex;align-items:center;justify-content:center}
+.pr-bar{position:relative;height:6px;border-radius:4px;background:#e8eee9;overflow:hidden;margin:6px 0 3px}
+.pr-bar i,.pr-bar b{position:absolute;left:0;top:0;bottom:0;border-radius:4px}.pr-bar i{background:#a8d8b6}.pr-bar b{background:var(--g)}
+.pr-row .nm small{font-size:11.5px}
+.pr-head{margin-bottom:10px}.pr-head b{font-size:16.5px}
+.pr-score{display:flex;gap:8px;font-weight:700}.pr-score .g{color:#18884a;background:#e6f6ec;padding:3px 10px;border-radius:20px}.pr-score .r{color:#c8382f;background:#fde9e7;padding:3px 10px;border-radius:20px}
+.pr-qt{font-size:17px;line-height:1.6;margin:8px 0 12px;font-weight:600}
+.pr-img{max-width:100%;border-radius:10px;margin-bottom:10px}
+.pr-opts{display:flex;flex-direction:column;gap:9px}
+.pr-op{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;font-size:15.5px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:inherit;cursor:pointer}
+.pr-op .l{flex:none;width:28px;height:28px;border-radius:50%;background:#eef2ef;display:flex;align-items:center;justify-content:center;font-weight:700}
+.pr-op .m{margin-left:auto;font-weight:800;font-size:18px}
+.pr-op.ok{border-color:#2fa35b;background:#e6f6ec}.pr-op.ok .l{background:#2fa35b;color:#fff}.pr-op.ok .m{color:#18884a}
+.pr-op.bad{border-color:#e0574e;background:#fde9e7}.pr-op.bad .l{background:#e0574e;color:#fff}.pr-op.bad .m{color:#c8382f}
+.pr-op.dim{opacity:.55}
+.pr-res{margin-top:12px;padding:11px 12px;border-radius:12px;font-weight:600}.pr-res.ok{background:#e6f6ec;color:#18884a}.pr-res.bad{background:#fde9e7;color:#b0302a}
+.pr-expl{margin-top:8px;padding:10px 12px;border-radius:12px;background:#f6f8fb;font-size:14.5px;line-height:1.6}
+.pr-aq{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-direction:column;gap:4px}
+.stb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.stb{text-align:left;background:#f6faf7;border:1px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:3px}
+.stb b{font-size:15.5px}.stb small{color:var(--mute);font-size:12px}.stb span{font-size:12.5px;color:var(--mute)}
+.stb:active{transform:scale(.98)}
 .fl-row{scroll-margin-top:110px;display:flex;align-items:center;gap:10px;padding:11px 2px;border-top:1px solid var(--line)}
 .fl-row.has{cursor:pointer}
 .fl-row .no{font-size:12px;color:var(--mute);min-width:56px;white-space:nowrap}
@@ -1756,15 +1779,33 @@ async function loadStu(){
 }
 function paintStu(){
   const q = ($("#sSearch").value||"").toLowerCase();
-  const list = STU.filter(s=>!q || s.roll.toLowerCase().includes(q) || (s.name||'').toLowerCase().includes(q) || (s.batch||"").toLowerCase().includes(q));
   const act = STU.filter(s=>s.activated).length;
   $("#sCount").textContent = STU.length+" জন • "+act+" জন লগইন করেছে";
-  $("#sList").innerHTML = list.length ? `<table class="tbl"><tr><th>রোল</th><th>নাম</th><th></th></tr>` + list.map(s=>`<tr>
+  /* ব্যাচ ধরে: খোঁজা না থাকলে আগে ব্যাচের কার্ড, ব্যাচে ট্যাপ করলে শুধু ওই ব্যাচের স্টুডেন্ট */
+  const bOf = s => String(s.batch||"").trim() || "__none";
+  if(!q && STU_B === null){
+    const g = {}; STU.forEach(s => (g[bOf(s)] = g[bOf(s)] || []).push(s));
+    const ord = allBatches(), keys = Object.keys(g).sort((a,b) => { const ia = ord.indexOf(a), ib = ord.indexOf(b);
+      return (ia<0?999:ia) - (ib<0?999:ib) || (a==="__none") - (b==="__none") || a.localeCompare(b); });
+    STU_BK = [];
+    $("#sList").innerHTML = `<div class="stb-grid">${keys.map(k => { const L = g[k], a = L.filter(s=>s.activated).length, c = k==="__none" ? "" : axClassOf(k);
+      return `<button class="stb" onclick="stuBatch(${STU_BK.push(k)-1})"><b>${k==="__none"?"📁 ব্যাচ দেওয়া নেই":"🎓 "+esc(k)}</b>${c?`<small>${esc(c)}</small>`:""}
+        <span>${BN_DIGITS(L.length)} জন • ${BN_DIGITS(a)} জন সক্রিয়</span></button>`; }).join("")}</div>
+      <p class="muted" style="font-size:12.5px;margin-top:8px">ব্যাচে ট্যাপ করো — ওই ব্যাচের স্টুডেন্টরা আসবে। উপরের খোঁজার ঘরে লিখলে সব ব্যাচ থেকে খোঁজে।</p>`;
+    return;
+  }
+  const list = STU.filter(s=>(q || bOf(s) === STU_B) && (!q || s.roll.toLowerCase().includes(q) || (s.name||'').toLowerCase().includes(q) || (s.batch||"").toLowerCase().includes(q)))
+    .sort((a,b) => String(a.roll).localeCompare(String(b.roll), undefined, {numeric:true}));
+  const head = q ? `<div class="muted" style="margin:10px 0 2px">🔍 সব ব্যাচে খোঁজা — ${BN_DIGITS(list.length)} জন</div>`
+    : `<div class="row between" style="margin:10px 0 2px;gap:8px"><button class="btn sm ghost" onclick="stuBatch(null)">← সব ব্যাচ</button><b>${STU_B==="__none"?"ব্যাচ দেওয়া নেই":"🎓 "+esc(STU_B)} <span class="chip">${BN_DIGITS(list.length)} জন</span></b></div>`;
+  $("#sList").innerHTML = head + (list.length ? `<table class="tbl"><tr><th>রোল</th><th>নাম</th><th></th></tr>` + list.map(s=>`<tr>
     <td><b>${esc(s.roll)}</b></td>
     <td>${esc(s.name)||"<i>(নাম দেয়নি)</i>"}<div class="muted" style="font-size:12px">${esc(s.batch)} ${s.activated?'<span class="chip">সক্রিয়</span>':'<span class="chip warn">লগইন করেনি</span>'} ${s.has_photo?"📷":""}${s.profile_done?`<br>${esc(s.class_name)} • ${esc(s.institution)}<br>পিতা: ${esc(s.father_name)} ${esc(s.father_phone)}<br>মাতা: ${esc(s.mother_name)} ${esc(s.mother_phone)}<br>নিজে: ${esc(s.phone)}`:'<br><span class="chip warn">প্রোফাইল পূরণ করেনি</span>'}</div></td>
     <td style="text-align:right;white-space:nowrap"><div style="margin-bottom:4px;white-space:normal">${waBtns(s,"",s.roll+"|direct")}</div><button class="btn sm sec" onclick="admTab('amsg');setTimeout(()=>openThread('${esc(s.roll)}'),50)">💬</button> <button class="btn sm sec" onclick="goFee('${esc(s.roll)}')">💳</button> <button class="btn sm sec" title="পুরো তথ্য" onclick="admWalkin(null,'${esc(s.roll)}')">✏️</button> <button class="btn sm sec" title="ভর্তি ফর্ম প্রিন্ট" onclick="printAdmFormRoll('${esc(s.roll)}')">🖨️</button> <button class="btn sm sec" onclick="resetPw('${esc(s.roll)}')">🔑</button> <button class="btn sm danger" onclick="delStu('${esc(s.roll)}')">🗑</button></td>
-  </tr>`).join("") + "</table>" : '<p class="muted" style="margin-top:10px">কাউকে পাওয়া যায়নি।</p>';
+  </tr>`).join("") + "</table>" : '<p class="muted" style="margin-top:10px">কাউকে পাওয়া যায়নি।</p>');
 }
+let STU_B = null, STU_BK = [];
+function stuBatch(i){ STU_B = i === null ? null : STU_BK[i]; paintStu(); const el = $("#sList"); if(el) el.scrollIntoView({behavior:"smooth", block:"start"}); }
 async function resetPw(roll){
   if(!confirm(roll+" রোলের পাসওয়ার্ড রিসেট করবে?")) return;
   try{ const r = await rpc("admin_reset_password",{p_token:TOKEN,p_roll:roll}); alert("রোল "+r.roll+"\nনতুন পাসওয়ার্ড: "+r.password+"\n\n(লগইনের পর স্টুডেন্টকে নতুন পাসওয়ার্ড সেট করতে বলবে)"); loadStu(); }
@@ -3402,6 +3443,7 @@ async function exPaintHub(box, pub){
   if(live.length) h += `<div class="ex-sec">🔴 এখন লাইভ</div>` + live.map(e=>exCard(e)).join("");
   if(up.length) h += `<div class="ex-sec">⏳ আসছে</div>` + up.map(e=>exCard(e)).join("");
   if(COURSES.length) h += `<div class="ex-sec">🎓 আমার কোর্স <small>অধ্যায়ভিত্তিক পরীক্ষা</small></div>` + COURSES.map((c, i) => crCardHtml(c, i)).join("");
+  h += '<div id="prHub"></div>';
   if(lib.length) h += `<div class="ex-sec" id="flibHead">🆓 ফ্রি পরীক্ষা <small>${LV ? esc(LV) + " • " : ""}অধ্যায়ভিত্তিক • যখন খুশি দাও</small></div><div class="card flib" id="flib"></div>`;
   if(buy.length) h += `<div class="ex-sec">📦 ${me && me.kind !== "admin" ? "আরও কোর্স কেনো" : "পরীক্ষার প্যাকেজ"} <small>রুটিন • নমুনা • কেনো</small></div>` + buy.map(pkgCardHtml).join("");
   if(!live.length && !up.length && !lib.length && !COURSES.length) h += `<div class="card empty-ex"><div>📅</div><b>এই মুহূর্তে কোনো লাইভ পরীক্ষা নেই</b><br>নতুন পরীক্ষার ঘোষণা পেতে আমাদের Facebook পেজে চোখ রাখো।</div>`;
@@ -3409,6 +3451,7 @@ async function exPaintHub(box, pub){
   if(pub && (!me || me.kind==="guest")) h += admCtaHtml();
   box.innerHTML = h;
   if(me && me.kind !== "admin") anaMount("#anaHub");
+  prHubMount();
   if(lib.length) flPaint();
   if(FL_SCROLL){ FL_SCROLL = false; const fh = $("#flibHead"); if(fh) setTimeout(() => fh.scrollIntoView({behavior:"smooth", block:"start"}), 150); }
   if(EX_FOCUS){ const id = EX_FOCUS, el = $("#exc"+id);
@@ -3416,6 +3459,195 @@ async function exPaintHub(box, pub){
     else { const ci = COURSES.findIndex(c => c.ex.some(e => e.id == id && !e.cq)); EX_FOCUS = null;
       if(ci >= 0 && box.isConnected){ const c = COURSES[ci]; TR.cr.key = c.k; TR.cr.lv = null; TR.cr.tab = null; TR.cr.ch = null;
         crOpen(ci); trFocus("cr", id); trPaint("cr"); setTimeout(() => { const x = $("#exc"+id); if(x){ x.scrollIntoView({behavior:"smooth",block:"center"}); x.classList.add("focus"); setTimeout(()=>x.classList.remove("focus"),4000); } }, 200); } } }
+}
+/* ================================================================
+   🎯 অধ্যায়ভিত্তিক MCQ প্র্যাকটিস — একটার পর একটা প্রশ্ন, সাথে সাথে ঠিক/ভুল
+   প্রশ্ন আসে আলাদা প্র্যাকটিস ব্যাংক থেকে (pr_questions)। নিজের স্টুডেন্টরা সব দৃশ্যমান অধ্যায়,
+   বাইরের স্টুডেন্টরা শুধু 🆓 ফ্রি অধ্যায়। ভুল করা প্রশ্ন বেশি ফিরে আসে, পরপর ২ বার ঠিক = আয়ত্তে।
+   ================================================================ */
+let PRL = null, PR = null;
+const prBox = () => $(EX_FROM === "stu" ? "#stuMain" : "#exMain");
+const prPct = (a, b) => b ? Math.round(a * 100 / b) : 0;
+function prPlace(ch){
+  const {levels, byName} = flTree(), b = byName[ch]; if(!b) return {lv:null, tab:"__other", label:"অন্যান্য", i:999};
+  const L = levels.find(l => l.k === b.lv), T = L.tabs.find(t => t.k === b.tk);
+  return {lv:b.lv, tab:b.tk, label:(levels.length > 1 ? b.lv + " • " : "") + T.label, i:T.chs.indexOf(ch), ti:L.tabs.indexOf(T), li:levels.indexOf(L)};
+}
+function prMine(chs){
+  const me = EXL && EXL.me, LV = meLv(me);
+  return chs.filter(c => !LV || !prPlace(c.ch).lv || prPlace(c.ch).lv === LV);
+}
+async function prHubMount(){
+  const el = $("#prHub"); if(!el) return;
+  try{ PRL = await rpc("pr_list", {p_token: exTok()}); }catch(e){ return; }
+  const chs = prMine(PRL.chapters || []); if(!chs.length || !el.isConnected) return;
+  const me = PRL.me, open = chs.filter(c => c.open).length, free = chs.filter(c => c.free).length;
+  const seen = chs.reduce((a, c) => a + c.seen, 0), tot = chs.reduce((a, c) => a + c.n, 0);
+  el.innerHTML = `<div class="ex-sec">🎯 অধ্যায়ভিত্তিক প্র্যাকটিস <small>প্রশ্ন আসবে একটার পর একটা</small></div>
+    <div class="card pr-hub" onclick="prOpenList()"><div class="pr-ic">🎯</div><div style="flex:1">
+      <b>MCQ প্র্যাকটিস করো</b><div class="muted" style="font-size:13px;margin-top:2px">${BN_DIGITS(chs.length)}টি অধ্যায় • ${BN_DIGITS(tot)}টি প্রশ্ন${me && me.kind === "stu" ? "" : free ? ` • ${BN_DIGITS(free)}টি অধ্যায় ফ্রি` : ""}</div>
+      ${me && seen ? `<div class="pr-bar"><i style="width:${prPct(seen, tot)}%"></i></div><div class="muted" style="font-size:12px">${BN_DIGITS(seen)}/${BN_DIGITS(tot)}টি প্রশ্ন দেখা হয়েছে</div>` : ""}
+      </div><span class="ar" style="font-size:22px;color:var(--mute)">›</span></div>`;
+}
+async function prOpenList(){
+  PR = null; const box = prBox(); window.scrollTo(0, 0);
+  box.innerHTML = '<div class="spin"></div>';
+  try{ PRL = await rpc("pr_list", {p_token: exTok()}); }catch(ex){ box.innerHTML = '<div class="err">' + esc(ex.message) + '</div>'; return; }
+  const me = PRL.me, chs = prMine(PRL.chapters || []).map(c => ({...c, P: prPlace(c.ch)}))
+    .sort((a, b) => (a.P.li ?? 99) - (b.P.li ?? 99) || (a.P.ti ?? 99) - (b.P.ti ?? 99) || a.P.i - b.P.i || a.ch.localeCompare(b.ch));
+  const groups = []; chs.forEach(c => { let g = groups.find(x => x.k === c.P.tab); if(!g) groups.push(g = {k:c.P.tab, label:c.P.label, L:[]}); g.L.push(c); });
+  let h = `<div class="row" style="margin-bottom:10px;gap:8px"><button class="btn sm ghost" onclick="exHome()">← পরীক্ষা</button><b style="font-size:17px">🎯 অধ্যায়ভিত্তিক প্র্যাকটিস</b></div>
+    <div class="hl-note" style="margin-bottom:12px"><span>💡</span><span>অধ্যায় বাছো → প্রশ্ন আসবে একটা একটা করে। উত্তর দিলেই দেখবে ঠিক না ভুল, সাথে সঠিক উত্তর আর ব্যাখ্যা। ভুল করা প্রশ্নগুলো পরে আবার আসবে, পরপর ২ বার ঠিক হলে প্রশ্নটা “আয়ত্তে”।</span></div>`;
+  if(!me) h += `<div class="reg-card"><b>🎯 প্র্যাকটিস করতে লগইন করো</b><div class="muted" style="margin-top:4px">BIO NERDS-এর স্টুডেন্টরা পোর্টালের রোল দিয়ে লগইন করো। বাইরের স্টুডেন্টরা ফ্রি রেজিস্টার করে 🆓 অধ্যায়গুলো প্র্যাকটিস করতে পারবে।</div>
+      <div class="ex-acts"><button class="btn orange" onclick="exAuth(prOpenList,'reg')">📝 রেজিস্টার</button><button class="btn sec" onclick="exAuth(prOpenList,'login')">🔐 লগইন</button></div></div>`;
+  if(!chs.length) h += '<div class="card muted">এখনো কোনো প্র্যাকটিস অধ্যায় নেই।</div>';
+  groups.forEach(g => {
+    h += `<div class="ex-sec" style="font-size:16px">${esc(g.label)}</div><div class="card" style="padding:4px 14px">` + g.L.map(c => {
+      const no = c.P.i >= 0 && c.P.i < 999 ? "অধ্যায় " + BN_DIGITS(c.P.i + 1) : "📚";
+      const ok = c.open, idx = PRL.chapters.findIndex(x => x.ch === c.ch);
+      return `<div class="fl-row has pr-row" onclick="${ok ? `prStart(${idx})` : me ? `prLocked()` : `exAuth(prOpenList,'reg')`}">
+        <span class="no">${no}</span><span class="nm">${esc(c.ch)}${c.free && !(me && me.kind === "stu") ? ' <span class="chip" style="font-size:11px">🆓 ফ্রি</span>' : ""}${!c.visible ? ' <span class="chip warn" style="font-size:11px">লুকানো</span>' : ""}
+          ${ok && c.seen ? `<div class="pr-bar"><i style="width:${prPct(c.seen, c.n)}%"></i><b style="width:${prPct(c.mastered, c.n)}%"></b></div><small class="muted">দেখা ${BN_DIGITS(c.seen)}/${BN_DIGITS(c.n)} • আয়ত্তে ${BN_DIGITS(c.mastered)} • সঠিকের হার ${BN_DIGITS(prPct(c.ok, c.tries))}%</small>` : ""}</span>
+        <span class="ct">${ok ? "" : "🔒 "}${BN_DIGITS(c.n)}টি প্রশ্ন</span><span class="ar">›</span></div>`; }).join("") + `</div>`;
+  });
+  box.innerHTML = h;
+}
+function prLocked(){
+  sheet(`<h3>🔒 শুধু BIO NERDS-এর স্টুডেন্টদের জন্য</h3><p class="muted">এই অধ্যায়ের প্র্যাকটিস আমাদের কোচিংয়ের স্টুডেন্টদের জন্য। 🆓 চিহ্ন দেওয়া অধ্যায়গুলো সবাই ফ্রিতে প্র্যাকটিস করতে পারবে।</p>
+    <div class="ex-acts"><button class="btn orange" onclick="closeSheet();openAdmission()">📝 ভর্তি হতে চাই</button><button class="btn sec" onclick="closeSheet()">ঠিক আছে</button></div>`);
+}
+async function prStart(i){
+  const c = PRL.chapters[i]; if(!c) return;
+  PR = {ch:c.ch, n:c.n, seen:c.seen, mastered:c.mastered, skip:[], ok:0, bad:0, q:null, res:null, busy:false};
+  window.scrollTo(0, 0); prNext();
+}
+async function prNext(){
+  if(!PR) return; const box = prBox();
+  PR.q = null; PR.res = null; prPaint(true);
+  try{ PR.q = await rpc("pr_next", {p_token: exTok(), p_ch: PR.ch, p_skip: PR.skip}); }
+  catch(ex){ box.innerHTML = '<div class="err">' + esc(ex.message) + '</div><button class="btn sec" onclick="prOpenList()">← অধ্যায়ের তালিকা</button>'; return; }
+  if(!PR.q){ box.innerHTML = '<div class="card muted">এই অধ্যায়ে এখনো প্রশ্ন নেই।</div><button class="btn sec" onclick="prOpenList()">← অধ্যায়ের তালিকা</button>'; return; }
+  prPaint();
+}
+function prPaint(loading){
+  const box = prBox(), P = PR, q = P.q, r = P.res, done = P.ok + P.bad;
+  let h = `<div class="row between" style="margin-bottom:8px;gap:8px"><button class="btn sm ghost" onclick="prOpenList()">← অধ্যায়</button>
+      <span class="pr-score"><span class="g">✓ ${BN_DIGITS(P.ok)}</span><span class="r">✗ ${BN_DIGITS(P.bad)}</span></span></div>
+    <div class="pr-head"><b>🎯 ${esc(P.ch)}</b><div class="pr-bar"><i style="width:${prPct(P.seen, P.n)}%"></i><b style="width:${prPct(P.mastered, P.n)}%"></b></div>
+      <small class="muted">দেখা ${BN_DIGITS(P.seen)}/${BN_DIGITS(P.n)} • আয়ত্তে ${BN_DIGITS(P.mastered)} • এবার ${BN_DIGITS(done)}টি${done ? ` • ${BN_DIGITS(prPct(P.ok, done))}% ঠিক` : ""}</small></div>`;
+  if(loading || !q){ box.innerHTML = h + '<div class="spin"></div>'; return; }
+  h += `<div class="card pr-q">${q.was_wrong ? '<span class="chip warn" style="font-size:11.5px">🔁 আগে ভুল হয়েছিল</span>' : q.new ? '<span class="chip" style="font-size:11.5px">✨ নতুন প্রশ্ন</span>' : ""}
+    <div class="pr-qt">${esc(q.q).replace(/\n/g, "<br>")}</div>${q.img ? `<img src="${esc(q.img)}" class="pr-img" alt="">` : ""}
+    <div class="pr-opts">${(q.opts || []).map((o, j) => {
+      let cls = ""; if(r){ if(j === r.ans) cls = "ok"; else if(j === r.pick) cls = "bad"; else cls = "dim"; }
+      return `<button class="pr-op ${cls}" ${r ? "disabled" : `onclick="prPick(${j})"`}><span class="l">${LET[j]}</span><span>${esc(o)}</span>${r && j === r.ans ? '<span class="m">✓</span>' : r && j === r.pick ? '<span class="m">✗</span>' : ""}</button>`; }).join("")}</div>`;
+  if(r){
+    h += r.ok ? `<div class="pr-res ok">✅ সঠিক হয়েছে!</div>`
+      : `<div class="pr-res bad">❌ ভুল হয়েছে — সঠিক উত্তর: <b>${LET[r.ans]}. ${esc((q.opts || [])[r.ans] || "")}</b></div>`;
+    if(r.expl) h += `<div class="pr-expl"><b>📖 ব্যাখ্যা:</b> ${esc(r.expl).replace(/\n/g, "<br>")}</div>`;
+    h += `<button class="btn orange" style="width:100%;margin-top:12px" id="prNx" onclick="prNext()">পরের প্রশ্ন ▶</button>`;
+  }
+  h += `</div><div class="row" style="justify-content:center;margin-top:6px"><button class="lnkbtn" onclick="prReset()">🔄 এই অধ্যায় শূন্য থেকে শুরু করো</button></div>`;
+  box.innerHTML = h;
+  if(r){ const b = $("#prNx"); if(b) setTimeout(() => b.scrollIntoView({behavior:"smooth", block:"nearest"}), 60); }
+}
+async function prPick(j){
+  const P = PR; if(!P || !P.q || P.res || P.busy) return; P.busy = true;
+  try{
+    const r = await rpc("pr_answer", {p_token: exTok(), p_qid: P.q.id, p_pick: j});
+    P.res = {...r, pick:j}; if(r.ok) P.ok++; else P.bad++;
+    if(P.q.new) P.seen++;
+    /* আয়ত্তের হিসাব আনুমানিক — তালিকায় ফিরলে সার্ভার থেকে ঠিক সংখ্যা আসে */
+    P.skip = [P.q.id, ...P.skip.filter(x => x !== P.q.id)].slice(0, Math.min(5, Math.max(0, P.n - 1)));
+    if(navigator.vibrate) try{ navigator.vibrate(r.ok ? 30 : [60, 40, 60]); }catch(e){}
+  }catch(ex){ toast(ex.message); }
+  P.busy = false; prPaint();
+}
+async function prReset(){
+  if(!PR || !confirm("এই অধ্যায়ের তোমার সব অগ্রগতি মুছে শূন্য থেকে শুরু হবে। নিশ্চিত?")) return;
+  try{ await rpc("pr_reset", {p_token: exTok(), p_ch: PR.ch}); Object.assign(PR, {seen:0, mastered:0, ok:0, bad:0, skip:[]}); toast("নতুন করে শুরু ✅"); prNext(); }
+  catch(ex){ toast(ex.message); }
+}
+
+/* ---------- অ্যাডমিন → 📝 পরীক্ষা → 🎯 প্র্যাকটিস ব্যাংক ---------- */
+let PRA = [], PRA_CH = null;
+async function prAdm(){
+  const B = $("#aexBody"); B.innerHTML = '<div class="spin"></div>';
+  try{ await pkgCfg(); PRA = await rpc("pr_admin_list", {p_token: TOKEN}); }catch(ex){ B.innerHTML = '<div class="err">' + esc(ex.message) + '</div>'; return; }
+  const {levels} = flTree(), have = new Set(PRA.map(c => c.ch));
+  const opts = levels.map(L => L.tabs.map(T => `<optgroup label="${esc((levels.length > 1 ? L.k + " • " : "") + T.label)}">${T.chs.map((c, i) => `<option value="${esc(c)}">${BN_DIGITS(i + 1)}. ${esc(c)}${have.has(c) ? " ✓" : ""}</option>`).join("")}</optgroup>`).join("")).join("");
+  const rows = PRA.map((c, i) => ({...c, i, P: prPlace(c.ch)})).sort((a, b) => (a.P.li ?? 99) - (b.P.li ?? 99) || (a.P.ti ?? 99) - (b.P.ti ?? 99) || a.P.i - b.P.i);
+  B.innerHTML = `<div class="card"><h3 style="margin-top:0">🎯 অধ্যায়ভিত্তিক প্র্যাকটিস ব্যাংক</h3>
+      <p class="muted" style="font-size:13px">স্টুডেন্টরা 📝 পরীক্ষা পাতায় “🎯 অধ্যায়ভিত্তিক প্র্যাকটিস” পায়। প্রতি অধ্যায়ে যত খুশি প্রশ্ন যোগ করো — নতুন প্রশ্ন আগে আসে, ভুল করা প্রশ্ন বারবার ফিরে আসে। তোমার স্টুডেন্টরা সব অধ্যায় পায়; বাইরের স্টুডেন্টরা শুধু 🆓 ফ্রি অধ্যায়।</p>
+      <label>অধ্যায় বাছো (প্রশ্ন যোগ করতে)</label><select id="prChSel">${opts}</select>
+      <button class="btn" style="margin-top:10px" onclick="prAdmOpen($('#prChSel').value)">➕ এই অধ্যায়ে প্রশ্ন যোগ / দেখো</button></div>
+    ${rows.length ? `<div class="card" style="padding:4px 14px">${rows.map(c => `<div class="fl-row has" onclick="prAdmOpen(PRA[${c.i}].ch)">
+        <span class="no">${c.P.i >= 0 && c.P.i < 999 ? "অধ্যায় " + BN_DIGITS(c.P.i + 1) : "📚"}</span>
+        <span class="nm">${esc(c.ch)}<br><small class="muted">${esc(c.P.label)} • ${BN_DIGITS(c.users)} জন • ${BN_DIGITS(c.tries)} বার উত্তর</small></span>
+        <span class="ct">${c.free ? "🆓 " : ""}${c.visible ? "" : "🙈 "}${BN_DIGITS(c.n)}টি</span><span class="ar">›</span></div>`).join("")}</div>`
+      : '<div class="card muted">এখনো কোনো অধ্যায়ে প্রশ্ন যোগ হয়নি।</div>'}`;
+}
+async function prAdmOpen(ch){
+  if(!ch) return; PRA_CH = ch; const B = $("#aexBody"); B.innerHTML = '<div class="spin"></div>'; window.scrollTo(0, 0);
+  let qs = []; try{ qs = await rpc("pr_admin_questions", {p_token: TOKEN, p_ch: ch}); }catch(ex){ toast(ex.message); }
+  const c = PRA.find(x => x.ch === ch) || {free:false, visible:true};
+  window.__prQs = qs;
+  B.innerHTML = `<div class="row" style="margin-bottom:10px;gap:8px"><button class="btn sm ghost" onclick="prAdm()">← সব অধ্যায়</button><b>🎯 ${esc(ch)}</b></div>
+    <div class="card"><div class="row" style="gap:16px;flex-wrap:wrap">
+      <label class="row" style="gap:6px;margin:0"><input type="checkbox" id="prFree" ${c.free ? "checked" : ""} style="width:auto"> 🆓 ফ্রি (বাইরের স্টুডেন্টও পারবে)</label>
+      <label class="row" style="gap:6px;margin:0"><input type="checkbox" id="prVis" ${c.visible ? "checked" : ""} style="width:auto"> দেখাও</label></div>
+      <button class="btn sm sec" style="margin-top:8px" onclick="prAdmSet()">💾 সেটিং সেভ</button></div>
+    <div class="card"><h3 style="margin-top:0">➕ নতুন প্রশ্ন পেস্ট করো</h3>
+      <p class="muted" style="font-size:12.5px">পরীক্ষার মতোই ফরম্যাট: <code>1. প্রশ্ন</code> → <code>ক. …</code> <code>খ. …</code> → <code>উত্তর: খ</code> → ঐচ্ছিক <code>ব্যাখ্যা: …</code>। যতবার খুশি যোগ করা যায় — আগের প্রশ্নের সাথে জমা হবে।</p>
+      <textarea id="prIn" rows="10" placeholder="1. কোষের শক্তিঘর কোনটি?&#10;ক. রাইবোসোম&#10;খ. মাইটোকন্ড্রিয়া&#10;গ. গলগি বডি&#10;ঘ. লাইসোসোম&#10;উত্তর: খ&#10;ব্যাখ্যা: ATP তৈরি হয় মাইটোকন্ড্রিয়ায়।"></textarea>
+      <div id="prPrev" class="muted" style="margin-top:6px;font-size:13px"></div>
+      <button class="btn" style="margin-top:8px" onclick="prAdmAdd()">✅ যোগ করো</button></div>
+    <div class="card"><div class="row between"><h3 style="margin:0">📋 এই অধ্যায়ের প্রশ্ন <span class="chip">${BN_DIGITS(qs.length)}টি</span></h3>
+      ${qs.length ? `<button class="btn sm danger" onclick="prAdmDelCh()">🗑 সব মুছো</button>` : ""}</div>
+      ${qs.length ? qs.map((q, i) => `<div class="pr-aq"><div><b>${BN_DIGITS(i + 1)}.</b> ${esc(q.q).replace(/\n/g, "<br>")}</div>
+        <div class="muted" style="font-size:13px">${q.opts.map((o, j) => `<span style="${j === q.ans ? "color:var(--g);font-weight:700" : ""}">${LET[j]}. ${esc(o)}</span>`).join(" &nbsp; ")}</div>
+        ${q.expl ? `<div class="muted" style="font-size:12.5px">📖 ${esc(q.expl)}</div>` : ""}
+        <div class="row between" style="margin-top:4px"><small class="muted">${q.tries ? `${BN_DIGITS(q.tries)} বার উত্তর • ভুল ${BN_DIGITS(prPct(q.wrong, q.tries))}%` : "এখনো কেউ দেয়নি"}</small>
+        <span><button class="btn sm sec" onclick="prAdmEdit(${i})">✏️</button> <button class="btn sm danger" onclick="prAdmDel(${q.id})">🗑</button></span></div></div>`).join("")
+      : '<p class="muted">এখনো প্রশ্ন নেই।</p>'}</div>`;
+  $("#prIn").oninput = () => { const {qs, errs} = parseQs($("#prIn").value);
+    $("#prPrev").innerHTML = qs.length ? `${BN_DIGITS(qs.length)}টি প্রশ্ন পাওয়া গেছে` + (errs.length ? `<div class="err" style="margin-top:4px">${errs.slice(0, 5).map(esc).join("<br>")}</div>` : " ✅") : ""; };
+}
+async function prAdmSet(){
+  try{ await rpc("pr_admin_chapter", {p_token: TOKEN, p_ch: PRA_CH, p_free: $("#prFree").checked, p_visible: $("#prVis").checked, p_new_name: null});
+    PRA = await rpc("pr_admin_list", {p_token: TOKEN}); toast("সেভ হয়েছে ✅"); }catch(ex){ toast(ex.message); }
+}
+async function prAdmAdd(edit){
+  const {qs, errs} = parseQs($("#prIn").value);
+  if(!qs.length){ toast("কোনো প্রশ্ন পাওয়া যায়নি"); return; }
+  if(errs.length){ toast("আগে ভুলগুলো ঠিক করো"); return; }
+  const rows = qs.map(q => ({q:q.q, opts:q.opts, ans:q.ans, expl:q.expl || ""}));
+  if(edit != null) rows[0].id = edit;
+  try{ await rpc("pr_admin_chapter", {p_token: TOKEN, p_ch: PRA_CH, p_free: $("#prFree").checked, p_visible: $("#prVis").checked, p_new_name: null});
+    const r = await rpc("pr_admin_add", {p_token: TOKEN, p_ch: PRA_CH, p_qs: rows});
+    toast(edit != null ? "বদলানো হয়েছে ✅" : `✅ ${BN_DIGITS(r.added)}টি যোগ হয়েছে (মোট ${BN_DIGITS(r.total)})`);
+    PRA = await rpc("pr_admin_list", {p_token: TOKEN}); prAdmOpen(PRA_CH);
+  }catch(ex){ toast(ex.message); }
+}
+function prAdmEdit(i){
+  const q = window.__prQs[i];
+  sheet(`<h3>✏️ প্রশ্ন বদলাও</h3><textarea id="prEd" rows="10">${esc(`1. ${q.q}\n` + q.opts.map((o, j) => `${LET[j]}. ${o}`).join("\n") + `\nউত্তর: ${LET[q.ans]}` + (q.expl ? `\nব্যাখ্যা: ${q.expl}` : ""))}</textarea>
+    <div class="ex-acts"><button class="btn" onclick="prAdmEditSave(${q.id})">💾 সেভ</button><button class="btn sec" onclick="closeSheet()">বাতিল</button></div>`);
+}
+async function prAdmEditSave(id){
+  const {qs, errs} = parseQs($("#prEd").value);
+  if(qs.length !== 1 || errs.length){ toast(errs[0] || "একটা প্রশ্নই রাখো"); return; }
+  const q = qs[0];
+  try{ await rpc("pr_admin_add", {p_token: TOKEN, p_ch: PRA_CH, p_qs: [{id, q:q.q, opts:q.opts, ans:q.ans, expl:q.expl || ""}]}); closeSheet(); toast("বদলানো হয়েছে ✅"); prAdmOpen(PRA_CH); }
+  catch(ex){ toast(ex.message); }
+}
+async function prAdmDel(id){
+  if(!confirm("প্রশ্নটা মুছবে?")) return;
+  try{ await rpc("pr_admin_delete", {p_token: TOKEN, p_ids: [id]}); PRA = await rpc("pr_admin_list", {p_token: TOKEN}); prAdmOpen(PRA_CH); }catch(ex){ toast(ex.message); }
+}
+async function prAdmDelCh(){
+  if(!confirm(PRA_CH + " — এই অধ্যায়ের সব প্র্যাকটিস প্রশ্ন আর স্টুডেন্টদের অগ্রগতি মুছে যাবে। নিশ্চিত?")) return;
+  try{ await rpc("pr_admin_delete_chapter", {p_token: TOKEN, p_ch: PRA_CH}); toast("মুছে ফেলা হয়েছে"); prAdm(); }catch(ex){ toast(ex.message); }
 }
 function admCtaHtml(){
   return `<div class="cta-adm"><b style="font-size:16.5px">🎓 BIO NERDS-এ নিয়মিত পড়তে চাও?</b>
@@ -3806,10 +4038,10 @@ let AEX_TAB = "online";
 function aexGo(t, fn){ AEX_TAB = t; admExams(true); fn(); }
 function admExams(noBody){
   $("#admMain").innerHTML = `<div class="tabs" id="aexTabs">
-      <button data-t="online">🖥️ অনলাইন MCQ</button><button data-t="cq">✍️ লিখিত (CQ)</button><button data-t="pkg">📦 প্যাকেজ</button><button data-t="offline">📄 অফলাইন রেজাল্ট</button><button data-t="ana">📊 অধ্যায় বিশ্লেষণ</button><button data-t="leads">👥 বাইরের স্টুডেন্ট</button></div>
+      <button data-t="online">🖥️ অনলাইন MCQ</button><button data-t="cq">✍️ লিখিত (CQ)</button><button data-t="pkg">📦 প্যাকেজ</button><button data-t="offline">📄 অফলাইন রেজাল্ট</button><button data-t="pr">🎯 প্র্যাকটিস ব্যাংক</button><button data-t="ana">📊 অধ্যায় বিশ্লেষণ</button><button data-t="leads">👥 বাইরের স্টুডেন্ট</button></div>
     <div id="aexBody"></div>`;
   document.querySelectorAll("#aexTabs button").forEach(b => { b.classList.toggle("on", b.dataset.t===AEX_TAB); b.onclick = () => { AEX_TAB = b.dataset.t; admExams(); }; });
-  if(!noBody) ({online:oeAdm, cq:cqAdm, pkg:pkgAdm, offline:admOffline, ana:admAna, leads:oeLeads})[AEX_TAB]();
+  if(!noBody) ({online:oeAdm, cq:cqAdm, pkg:pkgAdm, pr:prAdm, offline:admOffline, ana:admAna, leads:oeLeads})[AEX_TAB]();
 }
 const OE_ST = {draft:'<span class="chip" style="background:#eef1f4;color:var(--mute)">📝 খসড়া</span>', upcoming:'<span class="chip warn">⏳ আসছে</span>',
   live:'<span class="live-pill"><i></i>লাইভ</span>', ended:'<span class="chip">✅ শেষ</span>'};
