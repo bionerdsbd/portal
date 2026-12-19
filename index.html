@@ -1432,9 +1432,24 @@ label.cq-x{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:50
 
 /* কম্পিউটারে লগইন পাতা ছোট করে মাঝখানে */
 @media (min-width:700px){
-  #loginView{align-items:center;justify-content:center;padding:30px 16px}
-  #loginView .login-top{padding-top:10px}
-  #loginView .login-card{flex:none;width:100%;max-width:430px;border-radius:24px;box-shadow:0 20px 50px #0004}
+  #loginView{align-items:center;justify-content:center;padding:24px 16px}
+  #loginView .login-top{padding:0 0 18px}
+  #loginView .logo{width:60px;height:60px;border-radius:18px;margin-bottom:8px}
+  #loginView .login-top h1{font-size:24px}
+  #loginView .login-card{flex:none;width:100%;max-width:370px;border-radius:22px;padding:22px 22px 18px;box-shadow:0 20px 50px #0004}
+  #loginView .login-card h2{font-size:18px;margin-bottom:8px}
+  #loginView label{font-size:13.5px;margin-top:8px}
+  #loginView input{padding:9px 12px;font-size:15px}
+  #loginView .btn{padding:10px;margin-top:12px;font-size:15px}
+  #loginView .hint{font-size:12px}
+  #loginView .foot{font-size:12px;margin-top:10px}
+}
+@media (min-width:900px){
+  #loginView{flex-direction:row;gap:56px}
+  #loginView .login-top{padding:0;text-align:left;max-width:300px}
+  #loginView .logo{margin:0 0 12px;width:72px;height:72px}
+  #loginView .login-top h1{font-size:30px}
+  #loginView .login-top p{font-size:16px}
 }
 /* ===== ডার্ক মোড ===== */
 :root{--card:#fff;--card2:#fbf7ef;--gtx:var(--g)}
