@@ -1451,6 +1451,47 @@ label.cq-x{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:50
   #loginView .login-top h1{font-size:30px}
   #loginView .login-top p{font-size:16px}
 }
+
+/* ===== চালু ট্যাব স্পষ্ট (নিচের মেনু) ===== */
+nav.bottom button i{display:grid;place-items:center;height:30px;min-width:52px;border-radius:15px;transition:background .15s}
+nav.bottom button.on i{background:var(--mint)}
+nav.bottom button.on{color:var(--g2);font-weight:700}
+html[data-theme=dark] nav.bottom button.on i{background:#1d4a39}
+
+/* ===== লগইন পাতা নতুন ডিজাইনে ===== */
+#loginView{background:var(--g)!important;overflow:hidden}
+#loginView:before,#loginView:after{content:"";position:absolute;border-radius:50%;border:1px solid #ffffff1a;pointer-events:none}
+#loginView:before{right:-90px;top:-90px;width:300px;height:300px}#loginView:after{left:-80px;bottom:-120px;width:280px;height:280px;border-color:#ffffff12}
+#loginView .logo{border-radius:50%;border:3px solid var(--gold);background:#fff;overflow:hidden}
+#loginView .logo img{border-radius:50%}
+#loginView .login-top h1{font-family:"NS Bengali",BN Digits,"Hind Siliguri",sans-serif;font-weight:700;color:#f3eedf;letter-spacing:1px}
+#loginView .login-top p{color:#f3eedfcc}
+#loginView .login-card{background:var(--cream);position:relative;z-index:1}
+#loginView .login-card h2{color:var(--gtx)}
+#loginView input{background:var(--card)}
+#loginView .btn[type=submit]{background:var(--orange)}
+
+/* ===== কম্পিউটারে চওড়া লেআউট ===== */
+@media (min-width:900px){
+  #stuView nav.bottom,#admView nav.bottom{top:0;bottom:0;left:0;right:auto;width:200px;flex-direction:column;justify-content:flex-start;gap:4px;padding:16px 12px 20px;z-index:7;border-top:0;border-right:1px solid var(--line);overflow-y:auto}
+  #stuView nav.bottom button,#admView nav.bottom button{flex:none;flex-direction:row;gap:10px;font-size:15px;padding:6px 8px;border-radius:14px;justify-content:flex-start}
+  #stuView nav.bottom button.on,#admView nav.bottom button.on{background:var(--mint)}
+  #stuView nav.bottom button.on i,#admView nav.bottom button.on i{background:none}
+  #stuView nav.bottom button i,#admView nav.bottom button i{min-width:34px}
+  #stuView nav.bottom .badge,#admView nav.bottom .badge{position:static;margin-left:auto}
+  #stuView nav.bottom:before,#admView nav.bottom:before{content:"BIO NERDS";display:block;font-family:"NS Bengali",serif;font-weight:700;font-size:19px;color:var(--gtx);padding:6px 10px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  #stuView header.top,#admView header.top{margin-left:200px;padding-left:28px;z-index:6}
+  #stuView main,#admView main{margin-left:200px;max-width:none;padding:22px 32px 60px}
+  #admView #admWarn{margin-left:200px}
+  #stuMain>*,#admMain>*{max-width:900px;margin-left:auto;margin-right:auto}
+  #stuView .sh-hero{margin:-22px -32px 16px;padding:26px 40px;border-radius:0 0 30px 30px;max-width:none}
+  #stuView .sh-grid{grid-template-columns:repeat(8,1fr)}
+  .pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sr-chart{height:170px}
+  .h-main{max-width:820px}
+  #homeView .h-hero{padding-left:calc(50% - 400px);padding-right:calc(50% - 400px)}
+  .fb{flex-basis:46%}.vids a{flex-basis:32%}
+}
 /* ===== ডার্ক মোড ===== */
 :root{--card:#fff;--card2:#fbf7ef;--gtx:var(--g)}
 html[data-theme=dark]{color-scheme:dark;--bg:#0b1310;--cream:#0b1310;--card:#14201b;--card2:#1a2923;--line:#26372f;--ink:#e7e3d7;--mute:#98a79f;--mint:#173a2d;--gtx:#8fd1b0}
