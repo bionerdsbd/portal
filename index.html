@@ -952,6 +952,14 @@ details summary{cursor:pointer}
 .rv-ch.cm span{background:#fef3c7;color:#92400e}
 .rv-empty{text-align:center;padding:26px 14px;border-radius:16px;border:1px dashed var(--line,#d1d5db);margin-top:10px}
 .rv-empty div{font-size:34px}
+.wh-f{display:flex;gap:6px;overflow-x:auto;margin:8px 0 10px;padding-bottom:2px}.wh-f button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:6px 12px;font:inherit;font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}.wh-f button.on{background:#13684c;color:#fff;border-color:#13684c}
+.wh-r{display:flex;gap:10px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:8px;cursor:pointer}
+.wh-av{width:38px;height:38px;border-radius:50%;background:#e8f3ee;color:#13684c;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;overflow:hidden}.wh-av img{width:100%;height:100%;object-fit:cover}
+.wh-r .ar{color:var(--mute);font-size:18px}.wh-r .nm{font-weight:700}.wh-r .mt{font-size:12px;color:#6b7280;margin-top:1px}
+.wh-k{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}.wh-k span{font-size:11.5px;font-weight:700;border-radius:8px;padding:2px 7px;background:#f3f4f6}
+.wh-k .g{background:#dcfce7;color:#166534}.wh-k .r{background:#fee2e2;color:#991b1b}.wh-k .o{background:#ffedd5;color:#9a3412}
+.wh-days{display:flex;gap:3px;align-items:flex-end;height:60px;margin:6px 0 2px}.wh-days div{flex:1;background:#13684c;border-radius:3px 3px 0 0;min-height:2px}
+.wh-ch{padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}.wh-q{padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
 .rv-info{font-size:12.5px;padding:8px 10px;border-radius:10px;margin-bottom:8px;background:#f3f4f6;color:#374151}
 .pv-qtop{display:flex;align-items:center;gap:10px;margin-bottom:8px}.pv-qtitle{flex:1;min-width:0}.pv-qtitle b{display:block;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pv-qtitle small{color:var(--mute);font-size:12px}
 .pv-ptschip{background:#fff7e0;color:#9a6b00;font-weight:800;border-radius:20px;padding:5px 11px;font-size:14px;border:1px solid #f6e3a5}
@@ -3804,11 +3812,52 @@ async function prAdm(){
       <p class="muted" style="font-size:13px">স্টুডেন্টরা 📝 পরীক্ষা পাতায় “🎯 অধ্যায়ভিত্তিক প্র্যাকটিস” পায়। প্রতি অধ্যায়ে যত খুশি প্রশ্ন যোগ করো — নতুন প্রশ্ন আগে আসে, ভুল করা প্রশ্ন বারবার ফিরে আসে। তোমার স্টুডেন্টরা সব অধ্যায় পায়; বাইরের স্টুডেন্টরা শুধু 🆓 ফ্রি অধ্যায়।</p>
       <label>অধ্যায় বাছো (প্রশ্ন যোগ করতে)</label><select id="prChSel">${opts}</select>
       <button class="btn" style="margin-top:10px" onclick="prAdmOpen($('#prChSel').value)">➕ এই অধ্যায়ে প্রশ্ন যোগ / দেখো</button></div>
+    <button class="pv-mix" style="margin:10px 0;background:linear-gradient(135deg,#13684c,#0f766e);box-shadow:none" onclick="prWho()">👀 কে কী প্র্যাকটিস করছে <span>স্টুডেন্টভিত্তিক হিসাব ›</span></button>
     ${rows.length ? `<div class="card" style="padding:4px 14px">${rows.map(c => `<div class="fl-row has" onclick="prAdmOpen(PRA[${c.i}].ch)">
         <span class="no">${c.P.i >= 0 && c.P.i < 999 ? "অধ্যায় " + BN_DIGITS(c.P.i + 1) : "📚"}</span>
         <span class="nm">${esc(c.ch)}<br><small class="muted">${PR_SEG_IC[c.seg] || "📚"} ${esc(c.seg || "SSC")} • ${BN_DIGITS(c.users)} জন${c.verify ? ` • <span style="color:#c2410c">⚠️ যাচাই ${BN_DIGITS(c.verify)}</span>` : ""} • ${BN_DIGITS(c.tries)} বার উত্তর</small></span>
         <span class="ct">${c.free ? "🆓 " : ""}${c.visible ? "" : "🙈 "}${BN_DIGITS(c.n)}টি</span><span class="ar">›</span></div>`).join("")}</div>`
       : '<div class="card muted">এখনো কোনো অধ্যায়ে প্রশ্ন যোগ হয়নি।</div>'}`;
+}
+/* ---------- অ্যাডমিন → 👀 কে কী প্র্যাকটিস করছে ---------- */
+let WH = [], WH_F = "all";
+async function prWho(){
+  const B = $("#aexBody"); B.innerHTML = '<div class="spin"></div>'; window.scrollTo(0, 0);
+  try{ WH = await rpc("pr_admin_users", {p_token: TOKEN}); }catch(ex){ B.innerHTML = '<div class="err">' + esc(ex.message) + '</div>'; return; }
+  prWhoPaint();
+}
+function prWhoPaint(){
+  const B = $("#aexBody"), batches = [...new Set(WH.map(u => u.batch).filter(Boolean))].sort();
+  const today = WH.filter(u => u.today > 0).length;
+  const list = WH.filter(u => WH_F === "all" || (WH_F === "today" ? u.today > 0 : WH_F === "guest" ? u.kind === "guest" : u.batch === WH_F));
+  const f = (k, t) => `<button class="${WH_F === k ? "on" : ""}" onclick="WH_F=${esc(JSON.stringify(k))};prWhoPaint()">${t}</button>`;
+  B.innerHTML = `<div class="row" style="gap:8px;margin-bottom:6px"><button class="btn sm ghost" onclick="prAdm()">← প্র্যাকটিস ব্যাংক</button><b style="font-size:17px">👀 কে কী প্র্যাকটিস করছে</b></div>
+    <div class="muted" style="font-size:13px">মোট ${BN_DIGITS(WH.length)} জন প্র্যাকটিস করেছে • আজ ${BN_DIGITS(today)} জন</div>
+    <div class="wh-f">${f("all","সবাই")}${f("today","আজ যারা করেছে")}${batches.map(b => f(b, esc(b))).join("")}${WH.some(u => u.kind === "guest") ? f("guest","বাইরের স্টুডেন্ট") : ""}</div>
+    ${list.length ? list.map(u => { const i = WH.indexOf(u);
+      return `<div class="wh-r" onclick="prWhoOne(${i})"><div class="wh-av">${u.photo ? `<img src="${esc(u.photo)}" alt="">` : esc((u.name || "?").trim()[0] || "?")}</div>
+        <div style="flex:1;min-width:0"><div class="nm">${esc(u.name || "")}</div>
+          <div class="mt">${u.kind === "stu" ? `${esc(u.batch || "")} • রোল ${BN_DIGITS(u.uid)}` : `বাইরের${u.inst ? " • " + esc(u.inst) : ""}`} • শেষ: ${rvDate(u.last)}</div>
+          <div class="wh-k"><span>${BN_DIGITS(u.qs)}টি প্রশ্ন</span>${u.acc != null ? `<span class="${u.acc >= 70 ? "g" : u.acc < 50 ? "r" : "o"}">সঠিক ${BN_DIGITS(u.acc)}%</span>` : ""}${u.wrong ? `<span class="r">ভুল বাকি ${BN_DIGITS(u.wrong)}</span>` : ""}${u.today ? `<span class="g">আজ ${BN_DIGITS(u.today)}টি</span>` : ""}${u.streak ? `<span class="o">🔥 ${BN_DIGITS(u.streak)} দিন</span>` : ""}<span>⭐ ${BN_DIGITS(u.pts)}</span></div></div><span class="ar">›</span></div>`; }).join("")
+      : '<div class="card muted">এখানে কেউ নেই।</div>'}`;
+}
+async function prWhoOne(i){
+  const u = WH[i]; if(!u) return;
+  sheet(`<h3>${esc(u.name || "")}</h3><div class="spin"></div>`);
+  let d; try{ d = await rpc("pr_admin_user", {p_token: TOKEN, p_uid: u.uid}); }catch(ex){ sheet(`<h3>${esc(u.name || "")}</h3><div class="err">${esc(ex.message)}</div>`); return; }
+  const days = [], map = {}; (d.days || []).forEach(x => map[x.d] = x.n);
+  for(let k = 13; k >= 0; k--){ const t = new Date(Date.now() + 6 * 36e5 - k * 864e5).toISOString().slice(0, 10); days.push(map[t] || 0); }
+  const mx = Math.max(10, ...days);
+  sheet(`<h3 style="margin-bottom:2px">${esc(u.name || "")}</h3>
+    <div class="muted" style="font-size:13px">${u.kind === "stu" ? `${esc(u.batch || "")} • রোল ${BN_DIGITS(u.uid)}` : "বাইরের স্টুডেন্ট"} • ⭐ ${BN_DIGITS(u.pts)} পয়েন্ট (এই সপ্তাহে ${BN_DIGITS(u.week)}) • 🔥 ${BN_DIGITS(u.streak)} দিন</div>
+    <div style="margin-top:12px;font-weight:700;font-size:14px">📅 গত ১৪ দিন (প্রতিদিন কয়টা প্রশ্ন)</div>
+    <div class="wh-days">${days.map(n => `<div style="height:${Math.round(n * 100 / mx)}%;${n ? "" : "background:#e5e7eb"}" title="${n}"></div>`).join("")}</div>
+    <div class="muted" style="font-size:11.5px;display:flex;justify-content:space-between"><span>১৪ দিন আগে</span><span>আজ ${BN_DIGITS(days[13])}টি</span></div>
+    <div style="margin-top:14px;font-weight:700;font-size:14px">📚 অধ্যায় অনুযায়ী</div>
+    ${(d.chapters || []).map(c => `<div class="wh-ch"><b>${esc(c.ch)}</b><div class="muted" style="font-size:12px">${BN_DIGITS(c.seen)}/${BN_DIGITS(c.n)}টি প্রশ্ন দেখেছে${c.acc != null ? ` • সঠিক ${BN_DIGITS(c.acc)}%` : ""}${c.wrong ? ` • <span style="color:#b91c1c">ভুল বাকি ${BN_DIGITS(c.wrong)}</span>` : ""} • শেষ: ${rvDate(c.last)}</div></div>`).join("")}
+    ${(d.mistakes || []).length ? `<div style="margin-top:14px;font-weight:700;font-size:14px">🔁 এখন যে প্রশ্নগুলো ভুল হয়ে আছে</div>` +
+      d.mistakes.map(m => `<div class="wh-q">${esc(m.q)}<div class="muted" style="font-size:12px;margin-top:2px">✓ ${esc(m.ans || "")} • ${esc(m.ch)} • ${BN_DIGITS(m.w)} বার ভুল • ${rvDate(m.last)}</div></div>`).join("") : ""}
+    <button class="btn sec" style="width:100%;margin-top:14px" onclick="closeSheet()">ঠিক আছে</button>`);
 }
 async function prAdmOpen(ch){
   if(!ch) return; PRA_CH = ch; const B = $("#aexBody"); B.innerHTML = '<div class="spin"></div>'; window.scrollTo(0, 0);
