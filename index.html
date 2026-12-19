@@ -3831,7 +3831,7 @@ function prWhoPaint(){
   const today = WH.filter(u => u.today > 0).length;
   const list = WH.filter(u => WH_F === "all" || (WH_F === "today" ? u.today > 0 : WH_F === "guest" ? u.kind === "guest" : u.batch === WH_F));
   const f = (k, t) => `<button class="${WH_F === k ? "on" : ""}" onclick="WH_F=${esc(JSON.stringify(k))};prWhoPaint()">${t}</button>`;
-  B.innerHTML = `<div class="row" style="gap:8px;margin-bottom:6px"><button class="btn sm ghost" onclick="prAdm()">← প্র্যাকটিস ব্যাংক</button><b style="font-size:17px">👀 কে কী প্র্যাকটিস করছে</b></div>
+  B.innerHTML = `<div class="row" style="gap:8px;margin-bottom:6px"><b style="font-size:17px">👀 কে কী প্র্যাকটিস করছে</b></div>
     <div class="muted" style="font-size:13px">মোট ${BN_DIGITS(WH.length)} জন প্র্যাকটিস করেছে • আজ ${BN_DIGITS(today)} জন</div>
     <div class="wh-f">${f("all","সবাই")}${f("today","আজ যারা করেছে")}${batches.map(b => f(b, esc(b))).join("")}${WH.some(u => u.kind === "guest") ? f("guest","বাইরের স্টুডেন্ট") : ""}</div>
     ${list.length ? list.map(u => { const i = WH.indexOf(u);
@@ -4326,10 +4326,10 @@ let AEX_TAB = "online";
 function aexGo(t, fn){ AEX_TAB = t; admExams(true); fn(); }
 function admExams(noBody){
   $("#admMain").innerHTML = `<div class="tabs" id="aexTabs">
-      <button data-t="online">🖥️ অনলাইন MCQ</button><button data-t="cq">✍️ লিখিত (CQ)</button><button data-t="pkg">📦 প্যাকেজ</button><button data-t="offline">📄 অফলাইন রেজাল্ট</button><button data-t="pr">🎯 প্র্যাকটিস ব্যাংক</button><button data-t="ana">📊 অধ্যায় বিশ্লেষণ</button><button data-t="leads">👥 বাইরের স্টুডেন্ট</button></div>
+      <button data-t="online">🖥️ অনলাইন MCQ</button><button data-t="cq">✍️ লিখিত (CQ)</button><button data-t="pkg">📦 প্যাকেজ</button><button data-t="offline">📄 অফলাইন রেজাল্ট</button><button data-t="pr">🎯 প্র্যাকটিস ব্যাংক</button><button data-t="who">👀 কে কী প্র্যাকটিস করছে</button><button data-t="ana">📊 অধ্যায় বিশ্লেষণ</button><button data-t="leads">👥 বাইরের স্টুডেন্ট</button></div>
     <div id="aexBody"></div>`;
   document.querySelectorAll("#aexTabs button").forEach(b => { b.classList.toggle("on", b.dataset.t===AEX_TAB); b.onclick = () => { AEX_TAB = b.dataset.t; admExams(); }; });
-  if(!noBody) ({online:oeAdm, cq:cqAdm, pkg:pkgAdm, pr:prAdm, offline:admOffline, ana:admAna, leads:oeLeads})[AEX_TAB]();
+  if(!noBody) ({online:oeAdm, cq:cqAdm, pkg:pkgAdm, pr:prAdm, who:prWho, offline:admOffline, ana:admAna, leads:oeLeads})[AEX_TAB]();
 }
 const OE_ST = {draft:'<span class="chip" style="background:#eef1f4;color:var(--mute)">📝 খসড়া</span>', upcoming:'<span class="chip warn">⏳ আসছে</span>',
   live:'<span class="live-pill"><i></i>লাইভ</span>', ended:'<span class="chip">✅ শেষ</span>'};
