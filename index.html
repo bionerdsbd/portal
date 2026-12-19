@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BIO NERDS — জীববিজ্ঞান কোচিং, কুমিল্লা | HSC & SSC Biology</title>
 <meta name="theme-color" content="#0b3d2e">
+<script>/* থিম: লাইট / ডার্ক / ফোনের মতো — পেজ আঁকার আগেই বসে, যাতে ঝলক না দেখায় */
+(function(){try{var t=localStorage.getItem("bn_theme")||"light",d=t==="dark"||(t==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");}catch(e){}})();</script>
 <meta name="description" content="BIO NERDS — HSC ও SSC জীববিজ্ঞান কোচিং, কান্দিরপাড়, কুমিল্লা। ভর্তি চলছে, ফ্রি অনলাইন পরীক্ষা, ক্লাস রুটিন, রেজাল্ট ও স্টুডেন্ট পোর্টাল।">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -1426,6 +1428,322 @@ label.cq-x{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:50
 .dq-q .acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
 .dq-q .acts button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 9px;cursor:pointer;font-size:13px}
 .warnbar{background:#fff4dc;color:#7a5208;font-weight:700;font-size:14px;padding:10px 14px;cursor:pointer;border-bottom:1px solid #f1dca6}
+
+
+/* কম্পিউটারে লগইন পাতা ছোট করে মাঝখানে */
+@media (min-width:700px){
+  #loginView{align-items:center;justify-content:center;padding:30px 16px}
+  #loginView .login-top{padding-top:10px}
+  #loginView .login-card{flex:none;width:100%;max-width:430px;border-radius:24px;box-shadow:0 20px 50px #0004}
+}
+/* ===== ডার্ক মোড ===== */
+:root{--card:#fff;--card2:#fbf7ef;--gtx:var(--g)}
+html[data-theme=dark]{color-scheme:dark;--bg:#0b1310;--cream:#0b1310;--card:#14201b;--card2:#1a2923;--line:#26372f;--ink:#e7e3d7;--mute:#98a79f;--mint:#173a2d;--gtx:#8fd1b0}
+html[data-theme=dark] body{background:var(--bg)!important}
+html[data-theme=dark] .h-top{background:#0b1310ee!important}
+html[data-theme=dark] .hp-gold .gi{background:#ffffff70!important}
+html[data-theme=dark] .h-cta .btn.white{background:transparent!important}
+html[data-theme=dark] [style*="background:#fbf1d9"]{background:#3a3018!important}
+html[data-theme=dark] [style*="background:#fdecec"]{background:#3e1d1d!important}
+html[data-theme=dark] [style][style*="background:#fff4ea"]{background:#3a2618!important}
+html[data-theme=dark] .at-t.w b{color:var(--orange)!important}
+html[data-theme=dark] .cl-row .dt.lv,html[data-theme=dark] .cl-grid button.lv{color:#fff!important}
+html[data-theme=dark] [style*="background:#fff"]{background:var(--card)!important}
+html[data-theme=dark] [style*="color:var(--g)"],html[data-theme=dark] [style*="color:var(--g2)"]{color:var(--gtx)!important}
+html[data-theme=dark] .h-hero,html[data-theme=dark] .sh-hero,html[data-theme=dark] .at-hero,html[data-theme=dark] .hp-pod,html[data-theme=dark] .pv-stats.pv-stats,html[data-theme=dark] .pv-hub.pv-hub,html[data-theme=dark] header.top,html[data-theme=dark] .h-foot{background:#0f2c22}
+html[data-theme=dark] .hp-gold{color:#3a2a0a}
+html[data-theme=dark] img{opacity:.95}
+html[data-theme=dark] .muted{color:var(--mute)}
+html[data-theme=dark] a{color:var(--gtx)}
+html[data-theme=dark] .hp-lk,html[data-theme=dark] .btn{text-decoration:none}
+html[data-theme=dark] .btn.orange,html[data-theme=dark] .btn.orange *{color:#fff}
+html[data-theme=dark] .h-cta .btn.white{color:#f3eedf}
+html[data-theme=dark] .hp-lk{color:var(--ink)}
+.th-opt{display:flex;align-items:center;gap:12px;width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;margin-top:8px;font:inherit;font-size:15px;color:var(--ink);cursor:pointer;text-align:left}
+.th-opt.on{border-color:var(--orange);box-shadow:0 0 0 3px #e8742a26}
+.th-opt b{display:block}.th-opt small{color:var(--mute);font-size:12.5px}
+.th-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--gtx);display:grid;place-items:center;cursor:pointer;flex:none}
+html[data-theme=dark] .logo{background:var(--card)}
+html[data-theme=dark] .logo span{color:var(--gtx)}
+html[data-theme=dark] .login-card{background:var(--card)}
+html[data-theme=dark] label{color:var(--mute)}
+html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea{background:var(--card)}
+html[data-theme=dark] .btn.sec{color:var(--gtx)}
+html[data-theme=dark] .btn.ghost{color:var(--gtx)}
+html[data-theme=dark] .btn.danger{background:#3e1717}
+html[data-theme=dark] .err{background:#3e1717}
+html[data-theme=dark] .ok{color:var(--gtx)}
+html[data-theme=dark] nav.bottom{background:var(--card)}
+html[data-theme=dark] nav.bottom button.on{color:var(--gtx)}
+html[data-theme=dark] .card{background:var(--card)}
+html[data-theme=dark] .chip{color:var(--gtx)}
+html[data-theme=dark] .chip.warn{background:#433619;color:#eed9b1}
+html[data-theme=dark] .hero .ph{border:3px solid var(--line)}
+html[data-theme=dark] .stat{background:var(--card)}
+html[data-theme=dark] .stat b{color:var(--gtx)}
+html[data-theme=dark] .res .big{color:var(--gtx)}
+html[data-theme=dark] .merit .r1{background:#605224}
+html[data-theme=dark] .merit .r2{background:var(--card2)}
+html[data-theme=dark] .merit .r3{background:#583b21}
+html[data-theme=dark] .merit .mk{color:var(--gtx)}
+html[data-theme=dark] .bub.them{background:var(--card)}
+html[data-theme=dark] .mchips button{background:var(--card)}
+html[data-theme=dark] .mchips .due{border-color:#732626;background:var(--card2)}
+html[data-theme=dark] .mchips .paid{color:var(--gtx)}
+html[data-theme=dark] .asheet{background:var(--card)}
+html[data-theme=dark] .paynum{background:var(--card)}
+html[data-theme=dark] .mbtn button{background:var(--card)}
+html[data-theme=dark] .mbtn button.on.bkash{color:#e689b2;background:#3c1728}
+html[data-theme=dark] .mbtn button.on.nagad{border-color:#734f26;background:#3d2b17}
+html[data-theme=dark] .h-top{background:var(--card)}
+html[data-theme=dark] .h-top b{color:var(--gtx)}
+html[data-theme=dark] .btn.white{background:var(--card);color:var(--gtx)}
+html[data-theme=dark] .adm-pill{border:1px solid var(--line)}
+html[data-theme=dark] .adm-pill i{background:#379158}
+html[data-theme=dark] .hl-note{background:#413719;border:1px solid #735e26;color:#f2e4c3}
+html[data-theme=dark] .tabs button{background:var(--card)}
+html[data-theme=dark] .star{background:var(--card)}
+html[data-theme=dark] .star.s1{background:linear-gradient(180deg,#433b19,var(--card));border:1.5px solid #735e26}
+html[data-theme=dark] .star .sp{color:var(--gtx);border:3px solid var(--line)}
+html[data-theme=dark] .star .pc{color:var(--gtx)}
+html[data-theme=dark] .rt{background:var(--card)}
+html[data-theme=dark] .rt .rb{color:var(--gtx)}
+html[data-theme=dark] .ins{background:var(--card)}
+html[data-theme=dark] .ins .ph{color:var(--gtx)}
+html[data-theme=dark] .ins .tt{color:var(--gtx)}
+html[data-theme=dark] .ins .bio{color:var(--mute)}
+html[data-theme=dark] .suc{background:var(--card)}
+html[data-theme=dark] .suc .sp{color:var(--gtx);border:3px solid var(--line)}
+html[data-theme=dark] .suc .ac{background:#433819;color:#f1debb}
+html[data-theme=dark] .suc .qt{color:var(--mute)}
+html[data-theme=dark] .faq{background:var(--card)}
+html[data-theme=dark] .faq div{color:var(--mute)}
+html[data-theme=dark] .fb{background:var(--card)}
+html[data-theme=dark] .fb .who .av{color:var(--gtx)}
+html[data-theme=dark] .lnk{background:var(--card)}
+html[data-theme=dark] .sheet>div{background:var(--card)}
+html[data-theme=dark] nav.bottom button.on{color:var(--gtx)}
+html[data-theme=dark] .sh-hero:before{border:1px solid var(--line)}
+html[data-theme=dark] .sh-hero .cam,html[data-theme=dark] .sm-me .cam{background:var(--card);color:var(--gtx)}
+html[data-theme=dark] .sh-grid{background:var(--card)}
+html[data-theme=dark] .sec-title{color:var(--gtx)}
+html[data-theme=dark] .sm-me{background:var(--card)}
+html[data-theme=dark] .sm-list{background:var(--card)}
+html[data-theme=dark] .sm-it .ic{color:var(--gtx)}
+html[data-theme=dark] .pv-lb.pv-lb{color:var(--gtx)}
+html[data-theme=dark] .pv-qtags .t.lv.e{background:#1a4029;color:#b5efcb;border-color:#2f6a44}
+html[data-theme=dark] .pv-qtags .t.lv.m{background:#3d2917;color:#e9b099;border-color:#734926}
+html[data-theme=dark] .pv-qtags .t.lv.h{background:#3d1717;color:#eaa09a;border-color:#732626}
+html[data-theme=dark] .pv-save{background:var(--card)}
+html[data-theme=dark] .pv-save.on{border-color:#735e26;background:#3c3317}
+html[data-theme=dark] .rv-sv{background:#3c3317;border:1px solid #735e26}
+html[data-theme=dark] .rv-ch.sv span{background:#4d431d;color:#eec7b0}
+html[data-theme=dark] .td-head b{color:var(--gtx)}
+html[data-theme=dark] .td-box{background:var(--card)}
+html[data-theme=dark] .td-it .ck.inf{color:var(--gtx)}
+html[data-theme=dark] .td-it .bar{background:#443a22}
+html[data-theme=dark] .cl-nav b{color:var(--gtx)}
+html[data-theme=dark] .cl-nav button{background:var(--card);color:var(--gtx)}
+html[data-theme=dark] .cl-grid button.ex{color:var(--gtx)}
+html[data-theme=dark] .cl-grid button.cq{background:#46391b;color:#edd6aa}
+html[data-theme=dark] .cl-leg i.ex{background:#2b4a39}
+html[data-theme=dark] .cl-leg i.cq{background:#584921}
+html[data-theme=dark] .cl-row{background:var(--card)}
+html[data-theme=dark] .cl-row .dt{color:var(--gtx)}
+html[data-theme=dark] .at-t{background:var(--card)}
+html[data-theme=dark] .at-t b{color:var(--gtx)}
+html[data-theme=dark] .at-list{background:var(--card)}
+html[data-theme=dark] .at-lh{color:var(--gtx)}
+html[data-theme=dark] .pl.r{background:#3d1717;color:#eaa09a}
+html[data-theme=dark] .pl.o{background:#3d2917;color:#e9b099}
+html[data-theme=dark] .pl.g{color:var(--gtx)}
+html[data-theme=dark] .h-top{background:#3c3017}
+html[data-theme=dark] .h-top img{background:var(--card)}
+html[data-theme=dark] .h-top b{color:var(--gtx)}
+html[data-theme=dark] .h-hero:before,html[data-theme=dark] .h-hero:after{border:1px solid var(--line)}
+html[data-theme=dark] .h-hero:after{border-color:var(--line)}
+html[data-theme=dark] .h-hero .hl{background:var(--card)}
+html[data-theme=dark] .adm-pill{border-color:var(--line)}
+html[data-theme=dark] .h-cta .btn.white{border:1.5px solid var(--line)}
+html[data-theme=dark] .hp-gold{background:linear-gradient(135deg,#725d2b,var(--gold))}
+html[data-theme=dark] .hp-gold .gi{background:var(--card)}
+html[data-theme=dark] .hl-note{background:#3d2917;border-color:#734926;color:#f0d1ba}
+html[data-theme=dark] .hp-sec h3{color:var(--gtx)}
+html[data-theme=dark] .hp-sec .lnkbtn{color:var(--gtx)}
+html[data-theme=dark] .h-sec{color:var(--gtx)}
+html[data-theme=dark] .hp-me .av{border:3px solid var(--line)}
+html[data-theme=dark] .hp-mst div+div{border-left:1px solid var(--line)}
+html[data-theme=dark] .hp-ask{background:var(--card2);border:1px solid var(--line)}
+html[data-theme=dark] .ins .nm{color:var(--gtx)}
+html[data-theme=dark] .hp-rt{background:var(--card)}
+html[data-theme=dark] .hp-rr b{color:var(--gtx)}
+html[data-theme=dark] .hp-rate{background:var(--card)}
+html[data-theme=dark] .hp-rate>b{color:var(--gtx)}
+html[data-theme=dark] .faq summary:after{color:var(--gtx)}
+html[data-theme=dark] .hp-links{background:var(--card)}
+html[data-theme=dark] .h-foot img{background:var(--card)}
+html[data-theme=dark] .att-row{background:var(--card)}
+html[data-theme=dark] .att-row .av{color:var(--gtx)}
+html[data-theme=dark] .att-row .st{color:var(--gtx)}
+html[data-theme=dark] .att-row.ab{border-color:#732626;background:var(--card2)}
+html[data-theme=dark] .att-row.ab .av{background:#3e1717}
+html[data-theme=dark] .gold-cta{background:linear-gradient(135deg,#75612c,#937638)}
+html[data-theme=dark] .ex-hero .bd{border:1px solid var(--line)}
+html[data-theme=dark] .acct{background:var(--card)}
+html[data-theme=dark] .acct .av{color:var(--gtx)}
+html[data-theme=dark] .reg-card{background:linear-gradient(135deg,#413719,var(--card));border:1.5px solid #735e26}
+html[data-theme=dark] .fl-lv button{background:var(--card)}
+html[data-theme=dark] .cr-bar{background:var(--card2)}
+html[data-theme=dark] .pr-hub{border:1.5px solid #326741}
+html[data-theme=dark] .pr-ic{background:#1b3f27}
+html[data-theme=dark] .pr-bar{background:var(--card2)}
+html[data-theme=dark] .pr-bar i{background:#2d663e}
+html[data-theme=dark] .pr-score .g{color:#b0eecc;background:#194329}
+html[data-theme=dark] .pr-score .r{color:#e4918b;background:#3f1b18}
+html[data-theme=dark] .pr-op{background:var(--card)}
+html[data-theme=dark] .pr-op .l{background:var(--card2)}
+html[data-theme=dark] .pr-op.ok{background:#194329}
+html[data-theme=dark] .pr-op.ok .m{color:#b0eecc}
+html[data-theme=dark] .pr-op.bad{background:#3f1b18}
+html[data-theme=dark] .pr-op.bad .m{color:#e4918b}
+html[data-theme=dark] .pr-res.ok{background:#194329;color:#b0eecc}
+html[data-theme=dark] .pr-res.bad{background:#3f1b18;color:#e69995}
+html[data-theme=dark] .pr-expl{background:var(--card2)}
+html[data-theme=dark] .pv-hub-go{background:var(--card);color:var(--gtx)}
+html[data-theme=dark] .pv-lb{background:var(--card);color:var(--gtx)}
+html[data-theme=dark] .pv-segs button{background:var(--card)}
+html[data-theme=dark] .pv-card,html[data-theme=dark] .pv-topic{background:var(--card);border:1px solid var(--line)}
+html[data-theme=dark] .pv-card.done,html[data-theme=dark] .pv-topic.done{border-color:#2a6f3f;background:var(--card2)}
+html[data-theme=dark] .pv-tn{background:#1e3928;color:var(--gtx)}
+html[data-theme=dark] .pv-bar{background:var(--card2)}
+html[data-theme=dark] .pv-help{background:#3d3617;border:1px solid #736126}
+html[data-theme=dark] .pv-chhead{background:var(--card)}
+html[data-theme=dark] .pv-chseg{color:var(--gtx)}
+html[data-theme=dark] .rv-box{border:1px solid var(--line,var(--line));background:var(--card,var(--card))}
+html[data-theme=dark] .rv-box.me{border-color:#732626;background:var(--card2)}
+html[data-theme=dark] .rv-box.me .rv-n{color:#e68989}
+html[data-theme=dark] .rv-box.cm{border-color:#736326;background:#3c3517}
+html[data-theme=dark] .rv-box.cm .rv-n{color:#ebc1a1}
+html[data-theme=dark] .rv-ch{border:1px solid var(--line,var(--line));background:var(--card,var(--card))}
+html[data-theme=dark] .rv-ch span{background:#411919;color:#e99696}
+html[data-theme=dark] .rv-ch.cm span{background:#4d431d;color:#eec7b0}
+html[data-theme=dark] .rv-empty{border:1px dashed var(--line,var(--line))}
+html[data-theme=dark] .wh-f button{background:var(--card)}
+html[data-theme=dark] .wh-r{background:var(--card)}
+html[data-theme=dark] .wh-av{background:#203d30;color:var(--gtx)}
+html[data-theme=dark] .wh-r .mt{color:var(--mute)}
+html[data-theme=dark] .wh-k span{background:var(--card2)}
+html[data-theme=dark] .wh-k .g{background:#1a4428;color:#c2f2d4}
+html[data-theme=dark] .wh-k .r{background:#411919;color:#eca6a6}
+html[data-theme=dark] .wh-k .o{background:#46331b;color:#edbbaa}
+html[data-theme=dark] .rv-info{background:var(--card2);color:var(--mute)}
+html[data-theme=dark] .pv-ptschip{background:#413719;color:#efdcb3;border:1px solid #736126}
+html[data-theme=dark] .pv-qbar-row .g{color:#b0eecc}
+html[data-theme=dark] .pv-qbar-row .r{color:#e4918b}
+html[data-theme=dark] .pv-qbar-row .p{color:#efdcb3}
+html[data-theme=dark] .pv-qcard{background:var(--card)}
+html[data-theme=dark] .pv-qtags .t{background:#1e2b39}
+html[data-theme=dark] .pv-qtags .t.new{background:#19412d;color:var(--gtx)}
+html[data-theme=dark] .pv-qtags .t.warn{background:#3f2918;color:#e9b099}
+html[data-theme=dark] .pv-qtags .t.src{background:var(--card2);color:#a19de2}
+html[data-theme=dark] .pv-plus{background:#9c883b;color:#f1d6be}
+html[data-theme=dark] .pv-bonus{background:linear-gradient(135deg,#4d431d,#685b27);color:#f1cfbc}
+html[data-theme=dark] .pv-br{background:var(--card2)}
+html[data-theme=dark] .pv-br.me{background:#19412d;border:1.5px solid #2c6d45}
+html[data-theme=dark] .pv-br .av{color:var(--gtx)}
+html[data-theme=dark] .pv-br b{color:#efdcb3}
+html[data-theme=dark] .stb{background:var(--card2)}
+html[data-theme=dark] .fl-row .ct{background:#3d2517}
+html[data-theme=dark] .exc{background:var(--card)}
+html[data-theme=dark] .chip.navy{background:#192742;color:var(--gtx)}
+html[data-theme=dark] .chip.org{background:#422719;color:#e9af98}
+html[data-theme=dark] .live-pill i{background:var(--card)}
+html[data-theme=dark] .ex-meta b{color:var(--gtx)}
+html[data-theme=dark] .cdbox{background:var(--card2);border:1px dashed #733f26}
+html[data-theme=dark] .cdbox.g{border-color:#2c6d4e}
+html[data-theme=dark] .cdbox.g b{color:var(--gtx)}
+html[data-theme=dark] .mine{background:linear-gradient(135deg,var(--mint),var(--card))}
+html[data-theme=dark] .mine .sc{color:var(--gtx)}
+html[data-theme=dark] .lnkbtn{color:var(--gtx)}
+html[data-theme=dark] .seg button.on{background:var(--card);color:var(--gtx)}
+html[data-theme=dark] #runView{background:var(--card2)}
+html[data-theme=dark] .timer{background:var(--card);color:var(--gtx)}
+html[data-theme=dark] .qc{background:var(--card)}
+html[data-theme=dark] .op{background:var(--card)}
+html[data-theme=dark] .op .ob{border:2px solid var(--line)}
+html[data-theme=dark] .op.sel{background:#173d2a}
+html[data-theme=dark] .op.ok{background:#19412a}
+html[data-theme=dark] .op.bad{background:#3c1717}
+html[data-theme=dark] .run-bot{background:var(--card)}
+html[data-theme=dark] .run-bot .cnt b{color:var(--gtx)}
+html[data-theme=dark] .pal button{background:var(--card)}
+html[data-theme=dark] .netbar{background:#433619;color:#f2e4c3}
+html[data-theme=dark] .overlay{background:var(--card)}
+html[data-theme=dark] .pf.p{background:#379158;color:#dff8eb}
+html[data-theme=dark] .pf.f{background:#4b1d1d;color:#eeb3b3}
+html[data-theme=dark] .rs-grid div{background:var(--card)}
+html[data-theme=dark] .c-sk{color:#eed9b1}
+html[data-theme=dark] .expl{background:var(--card2)}
+html[data-theme=dark] .tag.ok{background:#19412a}
+html[data-theme=dark] .tag.bad{background:#3c1717}
+html[data-theme=dark] .tag.sk{background:#433619;color:#eed9b1}
+html[data-theme=dark] .cta-adm{background:linear-gradient(135deg,#3d2517,var(--card));border:1.5px solid #734026}
+html[data-theme=dark] .mrow .av{color:var(--gtx)}
+html[data-theme=dark] .mrow .sc b{color:var(--gtx)}
+html[data-theme=dark] .pre-chips button{background:var(--card)}
+html[data-theme=dark] .aud button{background:var(--card)}
+html[data-theme=dark] .aud button.on{background:#173d2a;color:var(--gtx)}
+html[data-theme=dark] .pq li.c{background:#19412a;color:#c1f2df}
+html[data-theme=dark] .pq .ex{color:#9aafdc}
+html[data-theme=dark] .pq.bad{border-color:#732626;background:var(--card2)}
+html[data-theme=dark] .popt{background:var(--card)}
+html[data-theme=dark] .popt .pp b{color:var(--gtx)}
+html[data-theme=dark] .pstat b{color:var(--gtx)}
+html[data-theme=dark] body{background:var(--card)!important}
+html[data-theme=dark] #printArea img{outline:.2mm dashed var(--line)}
+html[data-theme=dark] #printArea.aform{color:var(--ink)}
+html[data-theme=dark] .afn{color:var(--gtx)}
+html[data-theme=dark] .aft{color:var(--mute)}
+html[data-theme=dark] .afa{color:var(--mute)}
+html[data-theme=dark] .aftitle{color:var(--gtx)}
+html[data-theme=dark] .aftitle small{color:var(--mute)}
+html[data-theme=dark] .fl span{color:var(--ink)}
+html[data-theme=dark] .afc2 small{color:var(--mute)}
+html[data-theme=dark] .aftbl th{background:#19412d}
+html[data-theme=dark] .afdecl{color:var(--ink)}
+html[data-theme=dark] .afoff>b{color:var(--gtx)}
+html[data-theme=dark] .cqparts .l{color:var(--gtx)}
+html[data-theme=dark] .cq-pg .st{background:var(--card)}
+html[data-theme=dark] .cq-pg .act{background:var(--card)}
+html[data-theme=dark] .cq-page{background:var(--card)}
+html[data-theme=dark] .rot{background:var(--card2)}
+html[data-theme=dark] .cq-g{background:var(--card)}
+html[data-theme=dark] .cq-g.ch{border-color:#2c6d4e;background:var(--card2)}
+html[data-theme=dark] .cq-bar{background:var(--card)}
+html[data-theme=dark] .cq-ed{background:var(--card)}
+html[data-theme=dark] .pkc{background:var(--card);border:1.5px solid #452673}
+html[data-theme=dark] .pk-price{color:var(--gtx)}
+html[data-theme=dark] .chip.pk{background:#26173e;color:#bea0e6}
+html[data-theme=dark] .lockbox{background:var(--card2);border:1px dashed #462673;color:#c4afe6}
+html[data-theme=dark] .pk-hero .bd{border:1px solid var(--line)}
+html[data-theme=dark] .pk-pay b{color:var(--gtx)}
+html[data-theme=dark] .chtag{background:var(--card2);color:#acbee5}
+html[data-theme=dark] .ana-ring{background:conic-gradient(var(--c) calc(var(--p)*1%),#22303a 0)}
+html[data-theme=dark] .ana-ring span{background:var(--card)}
+html[data-theme=dark] .ana-bar{background:var(--card2)}
+html[data-theme=dark] .ana-sug button{background:#3d2517;color:#e9af98}
+html[data-theme=dark] .ana-lock{border:1.5px dashed #442673;background:var(--card2)}
+html[data-theme=dark] .chpick .chps button{background:var(--card)}
+html[data-theme=dark] .chpick summary{color:var(--gtx)}
+html[data-theme=dark] .dq{background:linear-gradient(160deg,var(--card2),var(--card));border:1.5px solid #735e26}
+html[data-theme=dark] .dq-opt{background:var(--card)}
+html[data-theme=dark] .dq-opt.ok{background:#173d2a}
+html[data-theme=dark] .dq-opt.bad{background:#3e1717}
+html[data-theme=dark] .dq-res.ok{background:#173d2a;color:var(--gtx)}
+html[data-theme=dark] .dq-res.bad{background:#3e1717}
+html[data-theme=dark] .dq-q .acts button{background:var(--card)}
+html[data-theme=dark] .warnbar{background:#433619;color:#f1e0bf;border-bottom:1px solid #735d26}
+
 </style>
 </head>
 <body>
@@ -1435,6 +1753,7 @@ label.cq-x{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:50
   <div class="h-top">
     <img src="icon-192.png" alt="BIO NERDS">
     <b>BIO NERDS</b>
+    <button class="th-btn" onclick="themeSheet()" aria-label="থিম"></button>
     <button class="btn sm" onclick="show('loginView')">লগইন</button>
   </div>
   <div class="h-hero" id="hHero">
@@ -1659,7 +1978,7 @@ function stuMore(){
     <div class="sm-list">${it("trophy","মেরিট লিস্ট","প্রতিটা পরীক্ষার মেধাক্রম","stuTab('merit')")}${it("id","আইডি কার্ড ও ফি","কার্ড ডাউনলোড, কোন মাসের বেতন দেওয়া হয়েছে","stuTab('id')")}
       ${it("cal","পরীক্ষার ক্যালেন্ডার","মাসে কবে কোন পরীক্ষা","stuTab('cal')")}${it("bell","নোটিশ","কোচিংয়ের সব নোটিশ","stuTab('notices')")}${it("msg","স্যারকে মেসেজ","প্রশ্ন বা সমস্যা জানাও","stuTab('msg')", unread)}</div>
     <div class="sm-list">${it("chat","মতামত দাও","হোম পেজে সবাই দেখবে","fbAsk()")}${it("user","আমার প্রোফাইল","নাম, কলেজ, অভিভাবকের নম্বর","stuProfileView()")}
-      ${it("key","পাসওয়ার্ড বদলাও","","openChangePw()")}${it("globe","কোচিংয়ের হোম পেজ","","show('homeView')")}</div>
+      ${it(document.documentElement.getAttribute("data-theme") === "dark" ? "moon" : "sun","থিম: লাইট / ডার্ক", {light:"এখন লাইট",dark:"এখন ডার্ক",auto:"ফোনের মতো"}[themePref()],"themeSheet()")}${it("key","পাসওয়ার্ড বদলাও","","openChangePw()")}${it("globe","কোচিংয়ের হোম পেজ","","show('homeView')")}</div>
     <button class="btn danger" onclick="logout()">${ic("out",16)} লগআউট</button>`;
 }
 function stuProfileView(){
@@ -2362,14 +2681,31 @@ const IC = {
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', out:'<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', check:'<path d="m5 12 5 5 9-10"/>', clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>', phone2:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
  gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'
 };
 const ic = (n, sz=18, w=2, fill="none") => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" style="flex:none">${IC[n]||""}</svg>`;
 const hsec = (title, ey, right) => `<div class="hp-sec"><div>${ey ? `<span class="ey">${ey}</span>` : ""}<h3>${title}</h3></div>${right || ""}</div>`;
 
+
+/* ---- থিম ---- */
+const themePref = () => { try{ return localStorage.getItem("bn_theme") || "light"; }catch(e){ return "light"; } };
+function themeApply(){
+  const t = themePref(), d = t === "dark" || (t === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.setAttribute("data-theme", d ? "dark" : "light");
+  const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = d ? "#0b1310" : "#0b3d2e";
+  document.querySelectorAll(".th-btn").forEach(b => b.innerHTML = ic(d ? "sun" : "moon", 18));
+}
+function setTheme(t){ try{ localStorage.setItem("bn_theme", t); }catch(e){} themeApply(); closeSheet(); toast(t === "dark" ? "🌙 ডার্ক মোড চালু" : t === "auto" ? "📱 ফোনের সেটিং অনুযায়ী" : "☀️ লাইট মোড চালু"); }
+function themeSheet(){
+  const t = themePref(), o = (k, ico, a, b) => `<button class="th-opt${t === k ? " on" : ""}" onclick="setTheme('${k}')">${ic(ico, 22)}<span><b>${a}</b><small>${b}</small></span></button>`;
+  sheet(`<h3>থিম বেছে নাও</h3>${o("light","sun","লাইট","সাদা ব্যাকগ্রাউন্ড")}${o("dark","moon","ডার্ক","রাতে চোখে আরাম")}${o("auto","phone2","ফোনের মতো","ফোন ডার্ক মোডে থাকলে এটাও ডার্ক")}
+    <button class="btn ghost" style="margin-top:10px" onclick="closeSheet()">বন্ধ করো</button>`);
+}
+if(window.matchMedia) try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if(themePref() === "auto") themeApply(); }); }catch(e){}
 async function loadHome(){
   syncBatches();
-  const topBtn = document.querySelector("#homeView .h-top .btn");
+  const topBtn = document.querySelector("#homeView .h-top .btn"); themeApply();
   if(TOKEN){ topBtn.innerHTML = ROLE==="admin" ? ic("gear",15) + " অ্যাডমিন" : ic("user",15) + " আমার পোর্টাল"; topBtn.onclick = start; }
   else { topBtn.innerHTML = ic("lock",15) + " লগইন"; topBtn.onclick = () => show("loginView"); }
   if(!HOME){
