@@ -4326,7 +4326,7 @@ let AEX_TAB = "online";
 function aexGo(t, fn){ AEX_TAB = t; admExams(true); fn(); }
 function admExams(noBody){
   $("#admMain").innerHTML = `<div class="tabs" id="aexTabs">
-      <button data-t="online">🖥️ অনলাইন MCQ</button><button data-t="cq">✍️ লিখিত (CQ)</button><button data-t="pkg">📦 প্যাকেজ</button><button data-t="offline">📄 অফলাইন রেজাল্ট</button><button data-t="pr">🎯 প্র্যাকটিস ব্যাংক</button><button data-t="who">👀 কে কী প্র্যাকটিস করছে</button><button data-t="ana">📊 অধ্যায় বিশ্লেষণ</button><button data-t="leads">👥 বাইরের স্টুডেন্ট</button></div>
+      <button data-t="who">👀 প্র্যাকটিস রিপোর্ট</button><button data-t="pr">🎯 প্র্যাকটিস ব্যাংক</button><button data-t="online">🖥️ অনলাইন MCQ</button><button data-t="cq">✍️ লিখিত (CQ)</button><button data-t="pkg">📦 প্যাকেজ</button><button data-t="offline">📄 অফলাইন রেজাল্ট</button><button data-t="ana">📊 অধ্যায় বিশ্লেষণ</button><button data-t="leads">👥 বাইরের স্টুডেন্ট</button></div>
     <div id="aexBody"></div>`;
   document.querySelectorAll("#aexTabs button").forEach(b => { b.classList.toggle("on", b.dataset.t===AEX_TAB); b.onclick = () => { AEX_TAB = b.dataset.t; admExams(); }; });
   if(!noBody) ({online:oeAdm, cq:cqAdm, pkg:pkgAdm, pr:prAdm, who:prWho, offline:admOffline, ana:admAna, leads:oeLeads})[AEX_TAB]();
