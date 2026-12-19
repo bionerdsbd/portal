@@ -1488,9 +1488,31 @@ html[data-theme=dark] nav.bottom button.on i{background:#1d4a39}
   #stuView .sh-grid{grid-template-columns:repeat(8,1fr)}
   .pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .sr-chart{height:170px}
+  .sr-chart div{max-width:90px}
   .h-main{max-width:820px}
   #homeView .h-hero{padding-left:calc(50% - 400px);padding-right:calc(50% - 400px)}
   .fb{flex-basis:46%}.vids a{flex-basis:32%}
+}
+
+/* মোবাইলে আগের ক্রম, কম্পিউটারে দুই কলাম */
+.sh-cols{display:flex;flex-direction:column}.sh-cols>div{display:contents}
+#exLiveCard{order:1}#todayBox{order:2}.sh-cols .sh-grid{order:3}#attCard{order:4}#feeMini{order:5}#progCard{order:6}.sh-res{order:7}#homeNotice{order:8}#dqCard{order:9}
+@media (min-width:900px){
+  #stuMain>*,#admMain>*{max-width:1180px}
+  .sh-cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+  .sh-cols>div{display:block}
+  #stuView .sh-cols .sh-grid{grid-template-columns:repeat(4,1fr);margin-top:0}
+  #stuView .sh-cols .sh-res .sec-title{margin-top:6px}
+  #stuMain>.card.res,#stuMain .res+.res{margin-top:0}
+  #stuMain:has(>.card.res){display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  #stuMain:has(>.card.res)>:not(.card.res){grid-column:1/-1}
+  #stuMain:has(>.card.res)>*,#stuMain:has(>.sm-list)>*{max-width:none;margin-left:0;margin-right:0}
+  #stuMain:has(>.sm-list){display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  #stuMain:has(>.sm-list)>.sm-me,#stuMain:has(>.sm-list)>.btn{grid-column:1/-1}
+  #stuMain:has(>.sm-list)>.sm-list{margin:0}
+  .pv-grid{grid-template-columns:1fr 1fr 1fr}
+  .rv-row{grid-template-columns:1fr 1fr}
+  #stuMain .exc,#exMain .exc{margin-bottom:12px}
 }
 /* ===== ডার্ক মোড ===== */
 :root{--card:#fff;--card2:#fbf7ef;--gtx:var(--g)}
@@ -2076,8 +2098,12 @@ async function stuHome(){
       <div class="hp-mst"><div><b>${BN_DIGITS(n)}</b><span>পরীক্ষা দিয়েছ</span></div><div><b>${n ? BN_DIGITS(avg)+"%" : "-"}</b><span>গড় নম্বর</span></div><div><b style="color:var(--gold)">${n ? "#"+BN_DIGITS(best) : "-"}</b><span>সেরা র‍্যাংক</span></div></div>
       ${ME.photo ? "" : `<button class="btn sm" style="width:auto;margin:12px 0 0;background:#ffffff1a;color:#f3eedf;position:relative;z-index:1" onclick="$('#photoInput').click()">${ic("cam",14)} ছবি যোগ করো</button>`}
     </div>
+    <div class="sh-cols"><div class="c1">
     <div id="exLiveCard"></div>
     <div id="todayBox"></div>
+    <div class="sh-res"><div class="sec-title">সর্বশেষ রেজাল্ট</div>
+    ${n ? resultCard(RESULTS[0]) : '<div class="card muted">এখনো কোনো রেজাল্ট আসেনি। পরীক্ষার পর এখানে দেখতে পাবে।</div>'}</div>
+    </div><div class="c2">
     <div class="sh-grid">
       ${q("id","আইডি কার্ড","stuTab('id')","var(--mint)","var(--g)")}${q("att","হাজিরা","document.getElementById('attCard').scrollIntoView({behavior:'smooth'})","var(--mint)","var(--g)")}
       ${q("cash","ফি","stuTab('id')","#fff4ea","var(--orange)")}${q("trophy","মেরিট","stuTab('merit')","#fbf1d9","#9a6b12")}
@@ -2087,10 +2113,9 @@ async function stuHome(){
     <div id="attCard"></div>
     <div id="feeMini"></div>
     <div id="progCard"></div>
-    <div class="sec-title">সর্বশেষ রেজাল্ট</div>
-    ${n ? resultCard(RESULTS[0]) : '<div class="card muted">এখনো কোনো রেজাল্ট আসেনি। পরীক্ষার পর এখানে দেখতে পাবে।</div>'}
     <div id="homeNotice"></div>
-    <div id="dqCard"></div>`;
+    <div id="dqCard"></div>
+    </div></div>`;
   stuAttCard(); stuFeeMini(); stuProgCard(); stuExamBanner(); dqLoad("#dqCard", false); stuToday();
   try{
     const ns = await rpc("get_notices",{p_token:TOKEN});
