@@ -1456,7 +1456,10 @@ label.cq-x{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:50
 nav.bottom button i{display:grid;place-items:center;height:30px;min-width:52px;border-radius:15px;transition:background .15s}
 nav.bottom button.on i{background:var(--mint)}
 nav.bottom button.on{color:var(--g2);font-weight:700}
-html[data-theme=dark] nav.bottom button.on i{background:#1d4a39}
+html[data-theme=dark] nav.bottom button.on i{background:#3a2a18}
+html[data-theme=dark] nav.bottom button.on{color:var(--orange)}
+@media (min-width:900px){html[data-theme=dark] #stuView nav.bottom button.on,html[data-theme=dark] #admView nav.bottom button.on{background:#2a2118}}
+html[data-theme=dark] .hp-mst,html[data-theme=dark] .mst{background:#ffffff0d}
 
 /* ===== লগইন পাতা নতুন ডিজাইনে ===== */
 #loginView{background:var(--g)!important;overflow:hidden}
@@ -1479,7 +1482,6 @@ html[data-theme=dark] nav.bottom button.on i{background:#1d4a39}
   #stuView nav.bottom button.on i,#admView nav.bottom button.on i{background:none}
   #stuView nav.bottom button i,#admView nav.bottom button i{min-width:34px}
   #stuView nav.bottom .badge,#admView nav.bottom .badge{position:static;margin-left:auto}
-  #stuView nav.bottom:before,#admView nav.bottom:before{content:"BIO NERDS";display:block;font-family:"NS Bengali",serif;font-weight:700;font-size:19px;color:var(--gtx);padding:6px 10px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}
   #stuView header.top,#admView header.top{margin-left:200px;padding-left:28px;z-index:6}
   #stuView main,#admView main{margin-left:200px;max-width:none;padding:22px 32px 60px}
   #admView #admWarn{margin-left:200px}
@@ -1514,11 +1516,40 @@ html[data-theme=dark] nav.bottom button.on i{background:#1d4a39}
   .rv-row{grid-template-columns:1fr 1fr}
   #stuMain .exc,#exMain .exc{margin-bottom:12px}
 }
+
+/* ===== সাইডবার: লোগো, সব অপশন; বড় স্ক্রিনে বড় লেখা ===== */
+.nv-brand,nav.bottom .dk{display:none}
+@media (min-width:900px){
+  #stuView nav.bottom .nv-brand,#admView nav.bottom .nv-brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+  .nv-brand img{width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid var(--gold)}
+  .nv-brand b{font-family:"NS Bengali",serif;font-size:18px;color:var(--gtx)}
+  #stuView nav.bottom button.dk{display:flex}
+  #stuView nav.bottom .dk-sep{display:block;height:1px;background:var(--line);margin:6px 4px;flex:none}
+  #stuView nav.bottom button[data-tab="more"]{display:none}
+  #stuView nav.bottom button[data-act="out"]{color:#c2410c}
+  #stuView nav.bottom{width:230px}
+  #stuView main{margin-left:230px}
+  #stuView header.top{margin-left:230px}
+  .mb-only{display:none!important}
+  #stuMain>*,#admMain>*{max-width:none}
+  #stuView main,#admView main{padding:24px 36px 60px}
+}
+@media (min-width:1280px){
+  #stuView main,#admView main,#stuView header.top,#admView header.top{zoom:1.12}
+  #stuView main,#stuView header.top{margin-left:205px}
+  #admView main,#admView #admWarn,#admView header.top{margin-left:179px}
+  #stuView .sh-hero{margin:-24px -36px 18px}
+}
+@media (min-width:1700px){
+  #stuView main,#admView main,#stuView header.top,#admView header.top{zoom:1.25}
+  #stuView main,#stuView header.top{margin-left:184px}
+  #admView main,#admView #admWarn,#admView header.top{margin-left:160px}
+}
 /* ===== ডার্ক মোড ===== */
 :root{--card:#fff;--card2:#fbf7ef;--gtx:var(--g)}
-html[data-theme=dark]{color-scheme:dark;--bg:#0b1310;--cream:#0b1310;--card:#14201b;--card2:#1a2923;--line:#26372f;--ink:#e7e3d7;--mute:#98a79f;--mint:#173a2d;--gtx:#8fd1b0}
+html[data-theme=dark]{color-scheme:dark;--bg:#0f141c;--cream:#0f141c;--card:#171e29;--card2:#1e2734;--line:#2a3444;--ink:#e8e6e1;--mute:#9aa3b2;--mint:#243044;--gtx:#f3d38a}
 html[data-theme=dark] body{background:var(--bg)!important}
-html[data-theme=dark] .h-top{background:#0b1310ee!important}
+html[data-theme=dark] .h-top{background:#0f141cee!important}
 html[data-theme=dark] .hp-gold .gi{background:#ffffff70!important}
 html[data-theme=dark] .h-cta .btn.white{background:transparent!important}
 html[data-theme=dark] [style*="background:#fbf1d9"]{background:#3a3018!important}
@@ -1528,7 +1559,7 @@ html[data-theme=dark] .at-t.w b{color:var(--orange)!important}
 html[data-theme=dark] .cl-row .dt.lv,html[data-theme=dark] .cl-grid button.lv{color:#fff!important}
 html[data-theme=dark] [style*="background:#fff"]{background:var(--card)!important}
 html[data-theme=dark] [style*="color:var(--g)"],html[data-theme=dark] [style*="color:var(--g2)"]{color:var(--gtx)!important}
-html[data-theme=dark] .h-hero,html[data-theme=dark] .sh-hero,html[data-theme=dark] .at-hero,html[data-theme=dark] .hp-pod,html[data-theme=dark] .pv-stats.pv-stats,html[data-theme=dark] .pv-hub.pv-hub,html[data-theme=dark] header.top,html[data-theme=dark] .h-foot{background:#0f2c22}
+html[data-theme=dark] .h-hero,html[data-theme=dark] .sh-hero,html[data-theme=dark] .at-hero,html[data-theme=dark] .hp-pod,html[data-theme=dark] .pv-stats.pv-stats,html[data-theme=dark] .pv-hub.pv-hub,html[data-theme=dark] header.top,html[data-theme=dark] .h-foot,html[data-theme=dark] #loginView{background:linear-gradient(135deg,#1d2636,#121822)!important;border:1px solid #2a3444}
 html[data-theme=dark] .hp-gold{color:#3a2a0a}
 html[data-theme=dark] img{opacity:.95}
 html[data-theme=dark] .muted{color:var(--mute)}
@@ -1577,7 +1608,7 @@ html[data-theme=dark] .h-top{background:var(--card)}
 html[data-theme=dark] .h-top b{color:var(--gtx)}
 html[data-theme=dark] .btn.white{background:var(--card);color:var(--gtx)}
 html[data-theme=dark] .adm-pill{border:1px solid var(--line)}
-html[data-theme=dark] .adm-pill i{background:#379158}
+html[data-theme=dark] .adm-pill i{background:var(--card2)}
 html[data-theme=dark] .hl-note{background:#413719;border:1px solid #735e26;color:#f2e4c3}
 html[data-theme=dark] .tabs button{background:var(--card)}
 html[data-theme=dark] .star{background:var(--card)}
@@ -1609,7 +1640,7 @@ html[data-theme=dark] .sm-me{background:var(--card)}
 html[data-theme=dark] .sm-list{background:var(--card)}
 html[data-theme=dark] .sm-it .ic{color:var(--gtx)}
 html[data-theme=dark] .pv-lb.pv-lb{color:var(--gtx)}
-html[data-theme=dark] .pv-qtags .t.lv.e{background:#1a4029;color:#b5efcb;border-color:#2f6a44}
+html[data-theme=dark] .pv-qtags .t.lv.e{background:var(--card2);color:var(--gtx);border-color:var(--line)}
 html[data-theme=dark] .pv-qtags .t.lv.m{background:#3d2917;color:#e9b099;border-color:#734926}
 html[data-theme=dark] .pv-qtags .t.lv.h{background:#3d1717;color:#eaa09a;border-color:#732626}
 html[data-theme=dark] .pv-save{background:var(--card)}
@@ -1624,7 +1655,7 @@ html[data-theme=dark] .cl-nav b{color:var(--gtx)}
 html[data-theme=dark] .cl-nav button{background:var(--card);color:var(--gtx)}
 html[data-theme=dark] .cl-grid button.ex{color:var(--gtx)}
 html[data-theme=dark] .cl-grid button.cq{background:#46391b;color:#edd6aa}
-html[data-theme=dark] .cl-leg i.ex{background:#2b4a39}
+html[data-theme=dark] .cl-leg i.ex{background:var(--card2)}
 html[data-theme=dark] .cl-leg i.cq{background:#584921}
 html[data-theme=dark] .cl-row{background:var(--card)}
 html[data-theme=dark] .cl-row .dt{color:var(--gtx)}
@@ -1672,27 +1703,27 @@ html[data-theme=dark] .acct .av{color:var(--gtx)}
 html[data-theme=dark] .reg-card{background:linear-gradient(135deg,#413719,var(--card));border:1.5px solid #735e26}
 html[data-theme=dark] .fl-lv button{background:var(--card)}
 html[data-theme=dark] .cr-bar{background:var(--card2)}
-html[data-theme=dark] .pr-hub{border:1.5px solid #326741}
-html[data-theme=dark] .pr-ic{background:#1b3f27}
+html[data-theme=dark] .pr-hub{border:1.5px solid var(--line)}
+html[data-theme=dark] .pr-ic{background:var(--card2)}
 html[data-theme=dark] .pr-bar{background:var(--card2)}
-html[data-theme=dark] .pr-bar i{background:#2d663e}
-html[data-theme=dark] .pr-score .g{color:#b0eecc;background:#194329}
+html[data-theme=dark] .pr-bar i{background:var(--card2)}
+html[data-theme=dark] .pr-score .g{color:var(--gtx);background:var(--card2)}
 html[data-theme=dark] .pr-score .r{color:#e4918b;background:#3f1b18}
 html[data-theme=dark] .pr-op{background:var(--card)}
 html[data-theme=dark] .pr-op .l{background:var(--card2)}
-html[data-theme=dark] .pr-op.ok{background:#194329}
-html[data-theme=dark] .pr-op.ok .m{color:#b0eecc}
+html[data-theme=dark] .pr-op.ok{background:var(--card2)}
+html[data-theme=dark] .pr-op.ok .m{color:var(--gtx)}
 html[data-theme=dark] .pr-op.bad{background:#3f1b18}
 html[data-theme=dark] .pr-op.bad .m{color:#e4918b}
-html[data-theme=dark] .pr-res.ok{background:#194329;color:#b0eecc}
+html[data-theme=dark] .pr-res.ok{background:var(--card2);color:var(--gtx)}
 html[data-theme=dark] .pr-res.bad{background:#3f1b18;color:#e69995}
 html[data-theme=dark] .pr-expl{background:var(--card2)}
 html[data-theme=dark] .pv-hub-go{background:var(--card);color:var(--gtx)}
 html[data-theme=dark] .pv-lb{background:var(--card);color:var(--gtx)}
 html[data-theme=dark] .pv-segs button{background:var(--card)}
 html[data-theme=dark] .pv-card,html[data-theme=dark] .pv-topic{background:var(--card);border:1px solid var(--line)}
-html[data-theme=dark] .pv-card.done,html[data-theme=dark] .pv-topic.done{border-color:#2a6f3f;background:var(--card2)}
-html[data-theme=dark] .pv-tn{background:#1e3928;color:var(--gtx)}
+html[data-theme=dark] .pv-card.done,html[data-theme=dark] .pv-topic.done{border-color:var(--line);background:var(--card2)}
+html[data-theme=dark] .pv-tn{background:var(--card2);color:var(--gtx)}
 html[data-theme=dark] .pv-bar{background:var(--card2)}
 html[data-theme=dark] .pv-help{background:#3d3617;border:1px solid #736126}
 html[data-theme=dark] .pv-chhead{background:var(--card)}
@@ -1708,26 +1739,26 @@ html[data-theme=dark] .rv-ch.cm span{background:#4d431d;color:#eec7b0}
 html[data-theme=dark] .rv-empty{border:1px dashed var(--line,var(--line))}
 html[data-theme=dark] .wh-f button{background:var(--card)}
 html[data-theme=dark] .wh-r{background:var(--card)}
-html[data-theme=dark] .wh-av{background:#203d30;color:var(--gtx)}
+html[data-theme=dark] .wh-av{background:var(--card2);color:var(--gtx)}
 html[data-theme=dark] .wh-r .mt{color:var(--mute)}
 html[data-theme=dark] .wh-k span{background:var(--card2)}
-html[data-theme=dark] .wh-k .g{background:#1a4428;color:#c2f2d4}
+html[data-theme=dark] .wh-k .g{background:var(--card2);color:var(--gtx)}
 html[data-theme=dark] .wh-k .r{background:#411919;color:#eca6a6}
 html[data-theme=dark] .wh-k .o{background:#46331b;color:#edbbaa}
 html[data-theme=dark] .rv-info{background:var(--card2);color:var(--mute)}
 html[data-theme=dark] .pv-ptschip{background:#413719;color:#efdcb3;border:1px solid #736126}
-html[data-theme=dark] .pv-qbar-row .g{color:#b0eecc}
+html[data-theme=dark] .pv-qbar-row .g{color:var(--gtx)}
 html[data-theme=dark] .pv-qbar-row .r{color:#e4918b}
 html[data-theme=dark] .pv-qbar-row .p{color:#efdcb3}
 html[data-theme=dark] .pv-qcard{background:var(--card)}
 html[data-theme=dark] .pv-qtags .t{background:#1e2b39}
-html[data-theme=dark] .pv-qtags .t.new{background:#19412d;color:var(--gtx)}
+html[data-theme=dark] .pv-qtags .t.new{background:var(--card2);color:var(--gtx)}
 html[data-theme=dark] .pv-qtags .t.warn{background:#3f2918;color:#e9b099}
 html[data-theme=dark] .pv-qtags .t.src{background:var(--card2);color:#a19de2}
 html[data-theme=dark] .pv-plus{background:#9c883b;color:#f1d6be}
 html[data-theme=dark] .pv-bonus{background:linear-gradient(135deg,#4d431d,#685b27);color:#f1cfbc}
 html[data-theme=dark] .pv-br{background:var(--card2)}
-html[data-theme=dark] .pv-br.me{background:#19412d;border:1.5px solid #2c6d45}
+html[data-theme=dark] .pv-br.me{background:var(--card2);border:1.5px solid var(--line)}
 html[data-theme=dark] .pv-br .av{color:var(--gtx)}
 html[data-theme=dark] .pv-br b{color:#efdcb3}
 html[data-theme=dark] .stb{background:var(--card2)}
@@ -1738,7 +1769,7 @@ html[data-theme=dark] .chip.org{background:#422719;color:#e9af98}
 html[data-theme=dark] .live-pill i{background:var(--card)}
 html[data-theme=dark] .ex-meta b{color:var(--gtx)}
 html[data-theme=dark] .cdbox{background:var(--card2);border:1px dashed #733f26}
-html[data-theme=dark] .cdbox.g{border-color:#2c6d4e}
+html[data-theme=dark] .cdbox.g{border-color:var(--line)}
 html[data-theme=dark] .cdbox.g b{color:var(--gtx)}
 html[data-theme=dark] .mine{background:linear-gradient(135deg,var(--mint),var(--card))}
 html[data-theme=dark] .mine .sc{color:var(--gtx)}
@@ -1749,20 +1780,20 @@ html[data-theme=dark] .timer{background:var(--card);color:var(--gtx)}
 html[data-theme=dark] .qc{background:var(--card)}
 html[data-theme=dark] .op{background:var(--card)}
 html[data-theme=dark] .op .ob{border:2px solid var(--line)}
-html[data-theme=dark] .op.sel{background:#173d2a}
-html[data-theme=dark] .op.ok{background:#19412a}
+html[data-theme=dark] .op.sel{background:var(--card2)}
+html[data-theme=dark] .op.ok{background:var(--card2)}
 html[data-theme=dark] .op.bad{background:#3c1717}
 html[data-theme=dark] .run-bot{background:var(--card)}
 html[data-theme=dark] .run-bot .cnt b{color:var(--gtx)}
 html[data-theme=dark] .pal button{background:var(--card)}
 html[data-theme=dark] .netbar{background:#433619;color:#f2e4c3}
 html[data-theme=dark] .overlay{background:var(--card)}
-html[data-theme=dark] .pf.p{background:#379158;color:#dff8eb}
+html[data-theme=dark] .pf.p{background:var(--card2);color:var(--gtx)}
 html[data-theme=dark] .pf.f{background:#4b1d1d;color:#eeb3b3}
 html[data-theme=dark] .rs-grid div{background:var(--card)}
 html[data-theme=dark] .c-sk{color:#eed9b1}
 html[data-theme=dark] .expl{background:var(--card2)}
-html[data-theme=dark] .tag.ok{background:#19412a}
+html[data-theme=dark] .tag.ok{background:var(--card2)}
 html[data-theme=dark] .tag.bad{background:#3c1717}
 html[data-theme=dark] .tag.sk{background:#433619;color:#eed9b1}
 html[data-theme=dark] .cta-adm{background:linear-gradient(135deg,#3d2517,var(--card));border:1.5px solid #734026}
@@ -1770,8 +1801,8 @@ html[data-theme=dark] .mrow .av{color:var(--gtx)}
 html[data-theme=dark] .mrow .sc b{color:var(--gtx)}
 html[data-theme=dark] .pre-chips button{background:var(--card)}
 html[data-theme=dark] .aud button{background:var(--card)}
-html[data-theme=dark] .aud button.on{background:#173d2a;color:var(--gtx)}
-html[data-theme=dark] .pq li.c{background:#19412a;color:#c1f2df}
+html[data-theme=dark] .aud button.on{background:var(--card2);color:var(--gtx)}
+html[data-theme=dark] .pq li.c{background:var(--card2);color:var(--gtx)}
 html[data-theme=dark] .pq .ex{color:#9aafdc}
 html[data-theme=dark] .pq.bad{border-color:#732626;background:var(--card2)}
 html[data-theme=dark] .popt{background:var(--card)}
@@ -1787,7 +1818,7 @@ html[data-theme=dark] .aftitle{color:var(--gtx)}
 html[data-theme=dark] .aftitle small{color:var(--mute)}
 html[data-theme=dark] .fl span{color:var(--ink)}
 html[data-theme=dark] .afc2 small{color:var(--mute)}
-html[data-theme=dark] .aftbl th{background:#19412d}
+html[data-theme=dark] .aftbl th{background:var(--card2)}
 html[data-theme=dark] .afdecl{color:var(--ink)}
 html[data-theme=dark] .afoff>b{color:var(--gtx)}
 html[data-theme=dark] .cqparts .l{color:var(--gtx)}
@@ -1796,9 +1827,9 @@ html[data-theme=dark] .cq-pg .act{background:var(--card)}
 html[data-theme=dark] .cq-page{background:var(--card)}
 html[data-theme=dark] .rot{background:var(--card2)}
 html[data-theme=dark] .cq-g{background:var(--card)}
-html[data-theme=dark] .cq-g.ch{border-color:#2c6d4e;background:var(--card2)}
+html[data-theme=dark] .cq-g.ch{border-color:var(--line);background:var(--card2)}
 html[data-theme=dark] .cq-bar{background:var(--card)}
-html[data-theme=dark] .cq-ed{background:var(--card)}
+html[data-theme=dark] .cq-ed{background:var(--card2)}
 html[data-theme=dark] .pkc{background:var(--card);border:1.5px solid #452673}
 html[data-theme=dark] .pk-price{color:var(--gtx)}
 html[data-theme=dark] .chip.pk{background:#26173e;color:#bea0e6}
@@ -1815,12 +1846,18 @@ html[data-theme=dark] .chpick .chps button{background:var(--card)}
 html[data-theme=dark] .chpick summary{color:var(--gtx)}
 html[data-theme=dark] .dq{background:linear-gradient(160deg,var(--card2),var(--card));border:1.5px solid #735e26}
 html[data-theme=dark] .dq-opt{background:var(--card)}
-html[data-theme=dark] .dq-opt.ok{background:#173d2a}
+html[data-theme=dark] .dq-opt.ok{background:var(--card2)}
 html[data-theme=dark] .dq-opt.bad{background:#3e1717}
-html[data-theme=dark] .dq-res.ok{background:#173d2a;color:var(--gtx)}
+html[data-theme=dark] .dq-res.ok{background:var(--card2);color:var(--gtx)}
 html[data-theme=dark] .dq-res.bad{background:#3e1717}
 html[data-theme=dark] .dq-q .acts button{background:var(--card)}
 html[data-theme=dark] .warnbar{background:#433619;color:#f1e0bf;border-bottom:1px solid #735d26}
+html[data-theme=dark] nav.bottom button.on{color:var(--gtx)}
+html[data-theme=dark] #loginView:before,html[data-theme=dark] #loginView:after{border:1px solid var(--line)}
+html[data-theme=dark] #loginView:after{border-color:var(--line)}
+html[data-theme=dark] #loginView .logo{background:var(--card)}
+html[data-theme=dark] .nv-brand img{background:var(--card)}
+html[data-theme=dark] #stuView nav.bottom button[data-act="out"]{color:#e9b099}
 
 </style>
 </head>
@@ -1910,13 +1947,13 @@ html[data-theme=dark] .warnbar{background:#433619;color:#f1e0bf;border-bottom:1p
     <div class="t"><b id="hdName"></b><small id="hdRoll"></small></div>
   </header>
   <main id="stuMain"></main>
-  <nav class="bottom" id="stuNav">
+  <nav class="bottom" id="stuNav"><div class="nv-brand"><img src="icon-192.png" alt=""><b>BIO NERDS</b></div>
     <button data-tab="home" class="on"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></i>হোম</button>
     <button data-tab="exam"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3"/><path d="m9 13 2 2 4-4"/></svg></i>পরীক্ষা</button>
     <button data-tab="practice"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></i>প্র্যাকটিস</button>
     <button data-tab="results"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></i>রেজাল্ট</button>
     <button data-tab="more"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></i>আরও</button>
-  </nav>
+  <div class="dk dk-sep"></div><button class="dk" data-tab="merit"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></i>মেরিট লিস্ট</button><button class="dk" data-tab="id"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16a3 3 0 0 1 6 0M14 10h4M14 13h3"/></svg></i>আইডি কার্ড ও ফি</button><button class="dk" data-tab="cal"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i>পরীক্ষার ক্যালেন্ডার</button><button class="dk" data-tab="notices"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></i>নোটিশ</button><button class="dk" data-tab="msg"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H8l-4 4z"/></svg></i>স্যারকে মেসেজ</button><div class="dk dk-sep"></div><button class="dk" data-act="fb"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></i>মতামত দাও</button><button class="dk" data-act="prof"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></i>আমার প্রোফাইল</button><button class="dk" data-act="theme"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></i>থিম: লাইট / ডার্ক</button><button class="dk" data-act="pw"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/></svg></i>পাসওয়ার্ড বদলাও</button><button class="dk" data-act="home"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></i>কোচিংয়ের হোম পেজ</button><button class="dk" data-act="out"><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></i>লগআউট</button></nav>
 </section>
 
 <!-- ============ অ্যাডমিন অ্যাপ ============ -->
@@ -1927,7 +1964,7 @@ html[data-theme=dark] .warnbar{background:#433619;color:#f1e0bf;border-bottom:1p
   </header>
   <div id="admWarn"></div>
   <main id="admMain"></main>
-  <nav class="bottom" id="admNav">
+  <nav class="bottom" id="admNav"><div class="nv-brand"><img src="icon-192.png" alt=""><b>BIO NERDS</b></div>
     <button data-tab="students" class="on"><i>👥</i>স্টুডেন্ট</button>
     <button data-tab="att"><i>✅</i>হাজিরা</button>
     <button data-tab="fees"><i>💳</i>বেতন</button>
@@ -2023,7 +2060,8 @@ function start(){
 }
 
 /* ---------------- স্টুডেন্ট ---------------- */
-document.querySelectorAll("#stuNav button").forEach(b => b.onclick = () => stuTab(b.dataset.tab));
+const NAV_ACT = {fb:() => fbAsk(), prof:() => stuProfileView(), theme:() => themeSheet(), pw:() => openChangePw(), home:() => show("homeView"), out:() => logout()};
+document.querySelectorAll("#stuNav button").forEach(b => b.onclick = () => b.dataset.act ? NAV_ACT[b.dataset.act]() : stuTab(b.dataset.tab));
 async function loadStudent(){
   $("#stuMain").innerHTML = '<div class="spin"></div>';
   try{
@@ -2040,12 +2078,12 @@ function paintHeader(){
 }
 function stuTab(t){
   const sub = ["merit","id","notices","msg","cal"].includes(t), nb = sub ? "more" : t;
-  document.querySelectorAll("#stuNav button").forEach(b=>b.classList.toggle("on", b.dataset.tab===nb));
+  document.querySelectorAll("#stuNav button").forEach(b=>b.classList.toggle("on", b.dataset.tab===t || (sub && b.dataset.tab==="more")));
   document.querySelector("#stuView header.top").classList.toggle("hidden", t === "home");
   window.scrollTo(0,0);
   clearInterval(CHAT_TIMER);
   ({home:stuHome, results:stuResults, exam:stuExam, practice:stuPractice, more:stuMore, cal:stuCal, merit:stuMerit, id:stuId, notices:stuNotices, msg:stuMsg})[t]();
-  if(sub) $("#stuMain").insertAdjacentHTML("afterbegin", `<button class="btn sm ghost" style="width:auto;margin:0 0 6px" onclick="stuTab('more')">← আরও</button>`);
+  if(sub) $("#stuMain").insertAdjacentHTML("afterbegin", `<button class="btn sm ghost mb-only" style="width:auto;margin:0 0 6px" onclick="stuTab('more')">← আরও</button>`);
 }
 function stuPractice(){ EX_FROM = "stu"; PR_SEG = PR_SEG || null; prOpenList(); }
 function stuMore(){
@@ -2308,7 +2346,7 @@ async function refreshBadge(){
       rpc("pkg_admin_order_count",{p_token:TOKEN}).then(n=>setBadge("#admNav","exams",n)).catch(()=>{});
       dqWarnRefresh();
       setBadge("#admNav","amsg", await rpc("admin_unread",{p_token:TOKEN})); }
-    else setBadge("#stuNav","more", await rpc("my_unread",{p_token:TOKEN}));
+    else { const un = await rpc("my_unread",{p_token:TOKEN}); setBadge("#stuNav","more", un); setBadge("#stuNav","msg", un); }
   }catch(e){}
 }
 setInterval(()=>{ if(TOKEN && document.visibilityState==="visible") refreshBadge(); }, 60000);
@@ -2336,7 +2374,7 @@ async function stuMsg(){
     ${COACHING.whatsapp?`<a class="wa" style="display:inline-block;margin-top:10px" target="_blank" rel="noopener" href="${waLink(COACHING.whatsapp,"আসসালামু আলাইকুম, আমি "+ME.name+" (রোল "+ME.roll+")")}">📲 WhatsApp-এ যোগাযোগ: ${esc(COACHING.whatsapp)}</a>`:""}</div>
     <div class="chat" id="chat"><div class="spin"></div></div>
     <form class="composer" id="cmp"><textarea id="cmpIn" placeholder="মেসেজ লেখো..." maxlength="1000"></textarea><button class="btn" type="submit">পাঠাও</button></form>`;
-  const load = async () => { try{ const l = await rpc("my_messages",{p_token:TOKEN}); $("#chat").innerHTML = bubbles(l,false); setBadge("#stuNav","more",0); }catch(ex){ $("#chat").innerHTML='<div class="err">'+esc(ex.message)+'</div>'; } };
+  const load = async () => { try{ const l = await rpc("my_messages",{p_token:TOKEN}); $("#chat").innerHTML = bubbles(l,false); setBadge("#stuNav","more",0); setBadge("#stuNav","msg",0); }catch(ex){ $("#chat").innerHTML='<div class="err">'+esc(ex.message)+'</div>'; } };
   await load(); window.scrollTo(0,document.body.scrollHeight);
   CHAT_TIMER = setInterval(()=>{ if(document.visibilityState==="visible") load(); }, 20000);
   $("#cmp").onsubmit = async e => { e.preventDefault(); const v=$("#cmpIn").value.trim(); if(!v) return;
@@ -2774,7 +2812,7 @@ const themePref = () => { try{ return localStorage.getItem("bn_theme") || "light
 function themeApply(){
   const t = themePref(), d = t === "dark" || (t === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.setAttribute("data-theme", d ? "dark" : "light");
-  const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = d ? "#0b1310" : "#0b3d2e";
+  const m = document.querySelector('meta[name="theme-color"]'); if(m) m.content = d ? "#0f141c" : "#0b3d2e";
   document.querySelectorAll(".th-btn").forEach(b => b.innerHTML = ic(d ? "sun" : "moon", 18));
 }
 function setTheme(t){ try{ localStorage.setItem("bn_theme", t); }catch(e){} themeApply(); closeSheet(); toast(t === "dark" ? "🌙 ডার্ক মোড চালু" : t === "auto" ? "📱 ফোনের সেটিং অনুযায়ী" : "☀️ লাইট মোড চালু"); }
@@ -4522,7 +4560,7 @@ async function stuCal(){
       <div class="cl-leg"><span><i class="lv"></i>লাইভ</span><span><i class="ex"></i>MCQ</span><span><i class="cq"></i>লিখিত</span></div></div>
     ${selList ? `<div class="sec-title">${BN_DIGITS(+CAL_SEL.slice(8))} ${BN_MON[+CAL_SEL.slice(5, 7) - 1]}</div>${selList.length ? selList.map(row).join("") : '<div class="card muted">এই দিনে কোনো পরীক্ষা নেই।</div>'}` : ""}
     <div class="sec-title">এই মাসের পরীক্ষা</div>${monthList.length ? monthList.map(row).join("") : '<div class="card muted">এই মাসে কোনো পরীক্ষা নেই।</div>'}`;
-  box.insertAdjacentHTML("afterbegin", `<button class="btn sm ghost" style="width:auto;margin:0 0 6px" onclick="stuTab('more')">← আরও</button>`);
+  box.insertAdjacentHTML("afterbegin", `<button class="btn sm ghost mb-only" style="width:auto;margin:0 0 6px" onclick="stuTab('more')">← আরও</button>`);
 }
 
 /* ================================================================
