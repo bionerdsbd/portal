@@ -3812,7 +3812,7 @@ async function prAdm(){
       <p class="muted" style="font-size:13px">স্টুডেন্টরা 📝 পরীক্ষা পাতায় “🎯 অধ্যায়ভিত্তিক প্র্যাকটিস” পায়। প্রতি অধ্যায়ে যত খুশি প্রশ্ন যোগ করো — নতুন প্রশ্ন আগে আসে, ভুল করা প্রশ্ন বারবার ফিরে আসে। তোমার স্টুডেন্টরা সব অধ্যায় পায়; বাইরের স্টুডেন্টরা শুধু 🆓 ফ্রি অধ্যায়।</p>
       <label>অধ্যায় বাছো (প্রশ্ন যোগ করতে)</label><select id="prChSel">${opts}</select>
       <button class="btn" style="margin-top:10px" onclick="prAdmOpen($('#prChSel').value)">➕ এই অধ্যায়ে প্রশ্ন যোগ / দেখো</button></div>
-    <button class="pv-mix" style="margin:10px 0;background:linear-gradient(135deg,#13684c,#0f766e);box-shadow:none" onclick="prWho()">👀 কে কী প্র্যাকটিস করছে <span>স্টুডেন্টভিত্তিক হিসাব ›</span></button>
+    <button class="pv-mix" style="margin:10px 0;background:linear-gradient(135deg,#13684c,#0f766e);box-shadow:none" onclick="aexGo('who',prWho)">👀 কে কী প্র্যাকটিস করছে <span>স্টুডেন্টভিত্তিক হিসাব ›</span></button>
     ${rows.length ? `<div class="card" style="padding:4px 14px">${rows.map(c => `<div class="fl-row has" onclick="prAdmOpen(PRA[${c.i}].ch)">
         <span class="no">${c.P.i >= 0 && c.P.i < 999 ? "অধ্যায় " + BN_DIGITS(c.P.i + 1) : "📚"}</span>
         <span class="nm">${esc(c.ch)}<br><small class="muted">${PR_SEG_IC[c.seg] || "📚"} ${esc(c.seg || "SSC")} • ${BN_DIGITS(c.users)} জন${c.verify ? ` • <span style="color:#c2410c">⚠️ যাচাই ${BN_DIGITS(c.verify)}</span>` : ""} • ${BN_DIGITS(c.tries)} বার উত্তর</small></span>
