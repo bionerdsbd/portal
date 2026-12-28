@@ -30,7 +30,7 @@
 ]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Poppins:wght@600;800&display=swap" rel="stylesheet">
 <script>
 /* পুরনো ঠিকানা (bionerdsbd.github.io) থেকে আসলে লগইন ও ফোনে জমা ডাটা নিয়ে আসা — একবারই, আগে থেকে থাকা কিছু বদলায় না */
 (function(){ try{
@@ -628,7 +628,7 @@ async function printAdmForm(st){
   --gold:#e8b04a; --ink:#1f2a24; --mute:#6e7a72; --line:#e7e1d3; --bg:#fbf7ef; --red:#c2410c;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{font-family:BN Digits,"Hind Siliguri",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;min-height:100vh}
+body{font-family:BN Digits,"Noto Sans Bengali",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;min-height:100vh}
 button,input,select,textarea{font:inherit;color:inherit}
 .hidden{display:none!important}
 .brand{font-family:BN Digits,Poppins,sans-serif;font-weight:800;letter-spacing:.5px}
@@ -730,6 +730,15 @@ canvas.preview{width:100%;height:auto;border-radius:14px;box-shadow:0 4px 18px r
 nav.bottom button{position:relative}
 .thread{display:flex;gap:10px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
 .thread:last-child{border:0}
+.bim-st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}.bim-st div{background:var(--mint);border-radius:12px;padding:10px 4px;text-align:center}
+.bim-st b{display:block;font-family:Poppins,sans-serif;font-size:21px;color:var(--gtx);line-height:1.2}.bim-st span{font-size:12px;color:var(--mute)}
+.bim-t{width:100%;border-collapse:collapse;font-size:13.5px}.bim-t th{background:var(--g);color:#fff;font-weight:600;padding:8px 6px;font-size:12.5px;white-space:nowrap}
+.bim-t td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line);font-family:Poppins,"Noto Sans Bengali",sans-serif}.bim-t tr:nth-child(even) td{background:var(--card2)}
+.bim-all td{font-size:13px}.bim-l{display:inline-block;width:16px;border-top:3px solid var(--g);margin:0 4px 3px 8px}.bim-l.d{border-top:2.5px dashed #9aa7b4}
+.bim-pods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.bim-pod{border-radius:12px;padding:9px 10px;border:2px solid;cursor:pointer;background:var(--card)}
+.bim-pod span{font-weight:800;font-family:Poppins,sans-serif;font-size:13px;color:var(--gtx)}.bim-pod b{display:block;font-size:14.5px;line-height:1.25}.bim-pod small{font-size:11.5px;color:var(--mute)}
+.bim-pod.p1{border-color:#eab308}.bim-pod.p2{border-color:#94a3b8}.bim-pod.p3{border-color:#c2763a}
+@media(max-width:560px){.bim-pods{grid-template-columns:1fr}.bim-st b{font-size:18px}}
 .wa{background:#25d366;color:#fff;border-radius:8px;padding:5px 9px;font-size:12.5px;text-decoration:none;font-weight:700;white-space:nowrap}
 
 .mchips{display:flex;flex-wrap:wrap;gap:6px}
@@ -926,11 +935,11 @@ nav.bottom button.on i svg{stroke-width:2.3}
 .at-wa{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.at-wa .btn{text-decoration:none;width:auto;margin:0;padding:5px 10px;font-size:12.5px;background:#1fa855;color:#fff}
 /* ===== প্রিমিয়াম থিম (২০২৬-১২-১৯) ===== */
 @font-face{font-family:"NS Bengali";font-weight:700;font-display:swap;src:url(fonts/nsb-lat-700.woff2) format("woff2");unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D}
-.serif,.h-hero h1,.hp-sec h3,.sec-title{font-family:"NS Bengali",BN Digits,"Hind Siliguri",sans-serif}
+.serif,.h-hero h1,.hp-sec h3,.sec-title{font-family:"NS Bengali",BN Digits,"Noto Sans Bengali",sans-serif}
 #homeView{background:var(--cream)}
 .h-top{background:#fbf7efee;border-bottom:1px solid var(--line)}
 .h-top img{border-radius:50%;background:#fff}
-.h-top b{font-family:"NS Bengali",BN Digits,"Hind Siliguri",sans-serif;font-weight:700;color:var(--g);font-size:17px}
+.h-top b{font-family:"NS Bengali",BN Digits,"Noto Sans Bengali",sans-serif;font-weight:700;color:var(--g);font-size:17px}
 .h-top .btn{background:var(--g);color:#fff;border-radius:12px;display:inline-flex;gap:6px;align-items:center}
 .h-hero{background:var(--g);padding:22px 20px 34px;border-radius:0 0 30px 30px}
 .h-hero:before,.h-hero:after{content:"";position:absolute;border-radius:50%;border:1px solid #ffffff1a;pointer-events:none}
@@ -952,17 +961,17 @@ nav.bottom button.on i svg{stroke-width:2.3}
 .hp-sec .ey{display:block;font-size:12px;font-weight:700;color:var(--orange);letter-spacing:.3px}
 .hp-sec h3{font-size:21px;color:var(--g);line-height:1.25;font-weight:700}
 .hp-sec .lnkbtn{font-size:13px;font-weight:700;color:var(--g2)}
-.h-sec{font-family:"NS Bengali",BN Digits,"Hind Siliguri",sans-serif;color:var(--g)}
+.h-sec{font-family:"NS Bengali",BN Digits,"Noto Sans Bengali",sans-serif;color:var(--g)}
 #homeView .card,#homeView .exc,#homeView .reg-card,#homeView .pcard{border:1px solid var(--line);box-shadow:none;border-radius:18px}
 .hp-me{text-align:left}
 .hp-me .who{display:flex;gap:12px;align-items:center;position:relative;z-index:1}
 .hp-me .av{width:56px;height:56px;border-radius:50%;background:var(--gold);color:var(--g);display:grid;place-items:center;font-weight:700;font-size:22px;overflow:hidden;flex:none;border:3px solid #ffffff30}
 .hp-me .av img{width:100%;height:100%;object-fit:cover}
-.hp-me .nm{font-family:"NS Bengali",BN Digits,"Hind Siliguri",sans-serif;font-size:22px;font-weight:700;color:#f3eedf;line-height:1.25}
+.hp-me .nm{font-family:"NS Bengali",BN Digits,"Noto Sans Bengali",sans-serif;font-size:22px;font-weight:700;color:#f3eedf;line-height:1.25}
 .hp-me small{display:block;color:#f3eedfb3;font-size:12.5px}
 .hp-mst{display:flex;margin-top:14px;background:#ffffff12;border-radius:14px;position:relative;z-index:1}
 .hp-mst div{flex:1;text-align:center;padding:9px 4px;color:#f3eedf}.hp-mst div+div{border-left:1px solid #ffffff1f}
-.hp-mst b{display:block;font-family:"NS Bengali",BN Digits,"Hind Siliguri",sans-serif;font-size:17px}.hp-mst span{font-size:11.5px;opacity:.75}
+.hp-mst b{display:block;font-family:"NS Bengali",BN Digits,"Noto Sans Bengali",sans-serif;font-size:17px}.hp-mst span{font-size:11.5px;opacity:.75}
 .hp-ask{display:flex;gap:12px;align-items:center;background:#f3faf6;border:1px solid #cfe3d8;border-radius:18px;padding:13px 14px;margin-top:12px}
 .hp-ask b{display:block;font-size:15px}.hp-ask span{font-size:12.5px;color:var(--mute)}
 .hp-ask .btn{width:auto;margin:0;padding:8px 14px;flex:none}
@@ -976,21 +985,21 @@ nav.bottom button.on i svg{stroke-width:2.3}
 .hp-pd .av img{width:100%;height:100%;object-fit:cover}
 .hp-pd b{font-size:13px;line-height:1.25;margin-top:5px;word-break:break-word}.hp-pd .in{font-size:10.5px;opacity:.65;line-height:1.25}
 .hp-pd .pc{font-size:12px;opacity:.85;margin:3px 0 6px}
-.hp-pd .bar{width:100%;border-radius:12px 12px 0 0;font-family:"NS Bengali",BN Digits,"Hind Siliguri",sans-serif;font-weight:700;font-size:20px;color:#fff;padding-top:5px;text-shadow:0 1px 2px #0003}
+.hp-pd .bar{width:100%;border-radius:12px 12px 0 0;font-family:"NS Bengali",BN Digits,"Noto Sans Bengali",sans-serif;font-weight:700;font-size:20px;color:#fff;padding-top:5px;text-shadow:0 1px 2px #0003}
 .hp-cap{text-align:center;font-size:12.5px;color:var(--mute);margin-top:7px}
 .ins{border:1px solid var(--line);border-top:1px solid var(--line);box-shadow:none}
 .ins .ph{border-radius:20px;border:3px solid var(--gold)}
-.ins .nm{font-family:"NS Bengali",BN Digits,"Hind Siliguri",sans-serif;color:var(--g)}
+.ins .nm{font-family:"NS Bengali",BN Digits,"Noto Sans Bengali",sans-serif;color:var(--g)}
 .hp-rt{background:#fff;border:1px solid var(--line);border-radius:18px;padding:4px 14px}
 .hp-rr{display:grid;grid-template-columns:74px 1fr;gap:8px;align-items:center;padding:11px 0;font-size:14px}
-.hp-rr+.hp-rr{border-top:1px solid var(--line)}.hp-rr b{font-family:"NS Bengali",BN Digits,"Hind Siliguri",sans-serif;color:var(--g)}
+.hp-rr+.hp-rr{border-top:1px solid var(--line)}.hp-rr b{font-family:"NS Bengali",BN Digits,"Noto Sans Bengali",sans-serif;color:var(--g)}
 .hp-rr .sl{display:flex;flex-wrap:wrap;gap:4px 10px}.hp-rr .sl span{white-space:nowrap}
 .hp-rr .td{background:var(--orange);color:#fff;border-radius:8px;font-size:11px;padding:0 7px;font-weight:700;margin-left:4px}
 .hp-rate{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px 14px;margin-bottom:10px}
-.hp-rate>b{font-family:"NS Bengali",BN Digits,"Hind Siliguri",sans-serif;font-size:32px;color:var(--g)}
+.hp-rate>b{font-family:"NS Bengali",BN Digits,"Noto Sans Bengali",sans-serif;font-size:32px;color:var(--g)}
 .hp-stars{color:var(--gold);letter-spacing:1px}
 .fbw{gap:10px}.fb{flex:0 0 82%;border:1px solid var(--line);box-shadow:none;display:flex;flex-direction:column}
-.fb .qm{font-family:"NS Bengali",BN Digits,"Hind Siliguri",sans-serif;font-size:40px;line-height:.7;color:var(--gold);height:22px}
+.fb .qm{font-family:"NS Bengali",BN Digits,"Noto Sans Bengali",sans-serif;font-size:40px;line-height:.7;color:var(--gold);height:22px}
 .fb .q{flex:1}
 .suc{border:1px solid var(--line);box-shadow:none}
 .faq{border:1px solid var(--line);box-shadow:none}.faq summary:after{color:var(--g)}
@@ -1007,7 +1016,7 @@ nav.bottom button.on i svg{stroke-width:2.3}
 .inst{background:var(--g2)}
 .h-foot{background:var(--g);color:#f3eedfcc;border-radius:26px 26px 0 0;margin:24px -14px -40px;padding:22px 22px 36px}
 .h-foot img{width:52px;height:52px;border-radius:50%;background:#fff}
-.h-foot .fn{font-family:"NS Bengali",BN Digits,"Hind Siliguri",sans-serif;font-size:19px;color:#f3eedf;margin-top:6px}
+.h-foot .fn{font-family:"NS Bengali",BN Digits,"Noto Sans Bengali",sans-serif;font-size:19px;color:#f3eedf;margin-top:6px}
 .h-foot a{color:inherit}
 .rate{display:flex;gap:4px;font-size:28px;margin:4px 0}
 .rate span{cursor:pointer;color:#d6dbe1}
@@ -1298,7 +1307,7 @@ nav.bottom button.on i svg{stroke-width:2.3}
   body>*:not(#printArea){display:none!important}
   #printArea{display:grid!important;grid-template-columns:repeat(2,85.6mm);gap:5mm 6mm;justify-content:center}
   #printArea img{width:85.6mm;height:54mm;outline:.2mm dashed #bbb;break-inside:avoid;page-break-inside:avoid}
-  #printArea.aform{display:block!important;font-family:"Hind Siliguri",BN Digits,sans-serif;color:#111;font-size:10.5pt}
+  #printArea.aform{display:block!important;font-family:"Noto Sans Bengali",BN Digits,sans-serif;color:#111;font-size:10.5pt}
   #printArea.aform img{width:17mm;height:17mm;outline:0;border-radius:50%}
   .af{width:190mm;margin:0 auto}
   .afh{display:flex;align-items:center;gap:4mm;border-bottom:.7mm solid #0b3d2e;padding-bottom:2.5mm}
@@ -1467,7 +1476,7 @@ html[data-theme=dark] .hp-mst,html[data-theme=dark] .mst{background:#ffffff0d}
 #loginView:before{right:-90px;top:-90px;width:300px;height:300px}#loginView:after{left:-80px;bottom:-120px;width:280px;height:280px;border-color:#ffffff12}
 #loginView .logo{border-radius:50%;border:3px solid var(--gold);background:#fff;overflow:hidden}
 #loginView .logo img{border-radius:50%}
-#loginView .login-top h1{font-family:"NS Bengali",BN Digits,"Hind Siliguri",sans-serif;font-weight:700;color:#f3eedf;letter-spacing:1px}
+#loginView .login-top h1{font-family:"NS Bengali",BN Digits,"Noto Sans Bengali",sans-serif;font-weight:700;color:#f3eedf;letter-spacing:1px}
 #loginView .login-top p{color:#f3eedfcc}
 #loginView .login-card{background:var(--cream);position:relative;z-index:1}
 #loginView .login-card h2{color:var(--gtx)}
@@ -2211,7 +2220,8 @@ function stuResults(){
       ${d ? `<span style="font-size:13px;font-weight:700;color:${d > 0 ? "#15803d" : "#b42318"}">${d > 0 ? "▲" : "▼"} ${BN_DIGITS(Math.abs(d))}% ${d > 0 ? "বেড়েছে" : "কমেছে"}</span>` : ""}</div>
       <div class="sr-chart">${L.map((r, i) => `<div title="${esc(r.title)}"><span>${BN_DIGITS(pc(r))}</span><i style="height:${Math.max(4, pc(r))}%;background:${i === L.length - 1 ? "var(--g)" : "#cfe3d8"}"></i></div>`).join("")}</div></div>`;
   }
-  $("#stuMain").innerHTML = '<div class="sec-title">আমার রেজাল্ট</div>' + chart + '<div id="anaRes"></div>' +
+  const bimCard = `<div class="card" style="cursor:pointer;border-left:5px solid var(--gold)" onclick="stuBim()"><div class="row between"><div><b>📊 দ্বি-মাসিক রিপোর্ট</b><div class="muted" style="font-size:13px">দুই মাসের সব পরীক্ষা এক জায়গায় — গ্রাফসহ, অভিভাবককে পাঠানোর ছবি</div></div><b style="font-size:20px;color:var(--gtx)">›</b></div></div>`;
+  $("#stuMain").innerHTML = '<div class="sec-title">আমার রেজাল্ট</div>' + bimCard + chart + '<div id="anaRes"></div>' +
     (RESULTS.length ? '<div class="sec-title">সব পরীক্ষা</div>' + RESULTS.map(r=>resultCard(r)).join("") : '<div class="card muted">এখনো কোনো রেজাল্ট নেই।</div>');
   anaMount("#anaRes");
 }
@@ -2275,7 +2285,7 @@ $("#photoInput").onchange = async e => {
 function loadImg(src){ return new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=src; }); }
 
 /* ---------------- ক্যানভাস: আইডি কার্ড ও রেজাল্ট কার্ড ---------------- */
-async function fontsReady(){ try{ await Promise.all([document.fonts.load('700 40px BN Digits,"Hind Siliguri"'),document.fonts.load('800 40px BN Digits,Poppins'),document.fonts.load('500 30px BN Digits,"Hind Siliguri"'),document.fonts.load('600 30px BN Digits,"Hind Siliguri"'),document.fonts.load('500 30px "BN Digits"','০১২৩৪৫৬৭৮৯'),document.fonts.load('700 30px "BN Digits"','০১২৩৪৫৬৭৮৯'),document.fonts.load('800 30px "BN Digits"','০১২৩৪৫৬৭৮৯')]); }catch(e){} }
+async function fontsReady(){ try{ await Promise.all([document.fonts.load('700 40px BN Digits,"Noto Sans Bengali"'),document.fonts.load('800 40px BN Digits,Poppins'),document.fonts.load('500 30px BN Digits,"Noto Sans Bengali"'),document.fonts.load('600 30px BN Digits,"Noto Sans Bengali"'),document.fonts.load('500 30px "BN Digits"','০১২৩৪৫৬৭৮৯'),document.fonts.load('700 30px "BN Digits"','০১২৩৪৫৬৭৮৯'),document.fonts.load('800 30px "BN Digits"','০১২৩৪৫৬৭৮৯')]); }catch(e){} }
 function rr(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function fitText(ctx,text,maxW,size,weight,family){ do{ ctx.font=`${weight} ${size}px ${family}`; size-=2; }while(ctx.measureText(text).width>maxW && size>14); }
 async function drawPhoto(ctx, x, y, size, round, st=ME){
@@ -2284,7 +2294,7 @@ async function drawPhoto(ctx, x, y, size, round, st=ME){
   const h = round?size:size*1.2;
   if(st.photo){ const img = await loadImg(st.photo); const s=Math.min(img.width,img.height*size/h);
     ctx.drawImage(img,(img.width-s)/2,0,s,s*h/size,x,y,size,h); }
-  else { ctx.fillStyle="#dfe9e4"; ctx.fillRect(x,y,size,h); ctx.fillStyle="#13684c"; ctx.font=`700 ${size/2.4}px BN Digits,"Hind Siliguri"`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText((st.name||"?").trim().charAt(0),x+size/2,y+h/2); }
+  else { ctx.fillStyle="#dfe9e4"; ctx.fillRect(x,y,size,h); ctx.fillStyle="#13684c"; ctx.font=`700 ${size/2.4}px BN Digits,"Noto Sans Bengali"`; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText((st.name||"?").trim().charAt(0),x+size/2,y+h/2); }
   ctx.restore();
 }
 async function drawId(cv, st=ME){
@@ -2297,17 +2307,17 @@ async function drawId(cv, st=ME){
   c.fillStyle=g; c.fillRect(0,0,W,150);
   c.fillStyle="#f2b632"; c.fillRect(0,150,W,8);
   c.fillStyle="#fff"; c.font='800 54px BN Digits,Poppins'; c.fillText(COACHING.name,48,84);
-  c.font='500 26px BN Digits,"Hind Siliguri"'; c.globalAlpha=.85; c.fillText("STUDENT ID CARD • "+COACHING.tagline,50,124); c.globalAlpha=1;
+  c.font='500 26px BN Digits,"Noto Sans Bengali"'; c.globalAlpha=.85; c.fillText("STUDENT ID CARD • "+COACHING.tagline,50,124); c.globalAlpha=1;
   c.fillStyle="#13684c"; c.globalAlpha=.06; c.beginPath(); c.arc(W-60,H-40,260,0,Math.PI*2); c.fill(); c.globalAlpha=1;
   c.fillStyle="#13684c"; rr(c,44,192,236,290,22); c.fill();
   await drawPhoto(c,52,200,220,false,st);
   const x=320; c.fillStyle="#1b2430";
-  fitText(c,st.name,W-x-40,50,700,'BN Digits,"Hind Siliguri"'); c.fillText(st.name,x,245);
+  fitText(c,st.name,W-x-40,50,700,'BN Digits,"Noto Sans Bengali"'); c.fillText(st.name,x,245);
   const rows=[["রোল",st.roll],["ব্যাচ",st.batch||"-"],["প্রতিষ্ঠান",st.institution||"-"],["ক্লাস",st.class_name||"-"],["মোবাইল",st.phone||"-"]];
-  rows.forEach((r,i)=>{ const y=305+i*45; c.font='500 26px BN Digits,"Hind Siliguri"'; c.fillStyle="#6b7685"; c.fillText(r[0],x,y);
-    c.fillStyle="#1b2430"; fitText(c,String(r[1]),W-x-200,30,600,'BN Digits,"Hind Siliguri"'); c.fillText(String(r[1]),x+170,y); });
+  rows.forEach((r,i)=>{ const y=305+i*45; c.font='500 26px BN Digits,"Noto Sans Bengali"'; c.fillStyle="#6b7685"; c.fillText(r[0],x,y);
+    c.fillStyle="#1b2430"; fitText(c,String(r[1]),W-x-200,30,600,'BN Digits,"Noto Sans Bengali"'); c.fillText(String(r[1]),x+170,y); });
   c.fillStyle="#13684c"; rr(c,x,512,260,54,14); c.fill(); c.fillStyle="#fff"; c.font='800 30px BN Digits,Poppins'; c.fillText("ROLL "+st.roll,x+22,549);
-  c.fillStyle="#e8f6ef"; c.fillRect(0,H-62,W,62); c.fillStyle="#0b3d2e"; fitText(c,COACHING.address+"  •  "+COACHING.phones,W-80,22,500,'BN Digits,"Hind Siliguri"'); c.fillText(COACHING.address+"  •  "+COACHING.phones,40,H-24);
+  c.fillStyle="#e8f6ef"; c.fillRect(0,H-62,W,62); c.fillStyle="#0b3d2e"; fitText(c,COACHING.address+"  •  "+COACHING.phones,W-80,22,500,'BN Digits,"Noto Sans Bengali"'); c.fillText(COACHING.address+"  •  "+COACHING.phones,40,H-24);
   c.restore();
 }
 async function shareResult(examId){
@@ -2318,22 +2328,22 @@ async function shareResult(examId){
   c.fillStyle=g; c.fillRect(0,0,W,H);
   c.globalAlpha=.08; c.fillStyle="#fff"; c.beginPath(); c.arc(W-80,120,300,0,Math.PI*2); c.fill(); c.beginPath(); c.arc(60,H-100,240,0,Math.PI*2); c.fill(); c.globalAlpha=1;
   c.textAlign="center"; c.fillStyle="#fff"; c.font='800 74px BN Digits,Poppins'; c.fillText(COACHING.name,W/2,140);
-  c.font='600 34px BN Digits,"Hind Siliguri"'; c.fillStyle="#f2b632"; fitText(c,r.title+(r.subject?" • "+r.subject:""),W-120,38,600,'BN Digits,"Hind Siliguri"'); c.fillText(r.title+(r.subject?" • "+r.subject:""),W/2,205);
-  c.fillStyle="#ffffffcc"; c.font='500 28px BN Digits,"Hind Siliguri"'; c.fillText(fmtDate(r.exam_date),W/2,250);
+  c.font='600 34px BN Digits,"Noto Sans Bengali"'; c.fillStyle="#f2b632"; fitText(c,r.title+(r.subject?" • "+r.subject:""),W-120,38,600,'BN Digits,"Noto Sans Bengali"'); c.fillText(r.title+(r.subject?" • "+r.subject:""),W/2,205);
+  c.fillStyle="#ffffffcc"; c.font='500 28px BN Digits,"Noto Sans Bengali"'; c.fillText(fmtDate(r.exam_date),W/2,250);
   c.fillStyle="#fff"; c.beginPath(); c.arc(W/2,420,128,0,Math.PI*2); c.fill();
   await drawPhoto(c,W/2-118,302,236,true);
-  c.fillStyle="#fff"; fitText(c,ME.name,W-120,58,700,'BN Digits,"Hind Siliguri"'); c.fillText(ME.name,W/2,625);
-  c.font='500 32px BN Digits,"Hind Siliguri"'; c.fillStyle="#ffffffcc"; c.fillText("রোল "+ME.roll+(ME.batch?" • "+ME.batch:""),W/2,675);
+  c.fillStyle="#fff"; fitText(c,ME.name,W-120,58,700,'BN Digits,"Noto Sans Bengali"'); c.fillText(ME.name,W/2,625);
+  c.font='500 32px BN Digits,"Noto Sans Bengali"'; c.fillStyle="#ffffffcc"; c.fillText("রোল "+ME.roll+(ME.batch?" • "+ME.batch:""),W/2,675);
   c.fillStyle="#fff"; rr(c,110,730,W-220,330,40); c.fill();
-  c.fillStyle="#6b7685"; c.font='600 32px BN Digits,"Hind Siliguri"'; c.fillText("প্রাপ্ত নম্বর",W/2-215,805); c.fillText("মেরিট পজিশন",W/2+215,805);
+  c.fillStyle="#6b7685"; c.font='600 32px BN Digits,"Noto Sans Bengali"'; c.fillText("প্রাপ্ত নম্বর",W/2-215,805); c.fillText("মেরিট পজিশন",W/2+215,805);
   c.fillStyle="#0b3d2e"; c.font='800 104px BN Digits,Poppins'; c.fillText(num(r.marks),W/2-215,920); c.fillText("#"+r.rank,W/2+215,920);
-  c.fillStyle="#6b7685"; c.font='600 30px BN Digits,"Hind Siliguri"'; c.fillText("মোট "+num(r.total_marks)+" এর মধ্যে",W/2-215,975); c.fillText(r.participants+" জনের মধ্যে",W/2+215,975);
+  c.fillStyle="#6b7685"; c.font='600 30px BN Digits,"Noto Sans Bengali"'; c.fillText("মোট "+num(r.total_marks)+" এর মধ্যে",W/2-215,975); c.fillText(r.participants+" জনের মধ্যে",W/2+215,975);
   c.fillStyle="#e3e8ee"; c.fillRect(W/2-2,770,4,230);
-  c.font='500 28px BN Digits,"Hind Siliguri"'; c.fillStyle="#13684c"; c.fillText("সর্বোচ্চ "+num(r.highest)+"   •   গড় "+num(r.average),W/2,1035);
+  c.font='500 28px BN Digits,"Noto Sans Bengali"'; c.fillStyle="#13684c"; c.fillText("সর্বোচ্চ "+num(r.highest)+"   •   গড় "+num(r.average),W/2,1035);
   if(r.rank<=3){ c.font='800 60px BN Digits,Poppins'; c.fillText(["🥇","🥈","🥉"][r.rank-1],W-170,800); }
-  c.fillStyle="#fff"; c.font='600 34px BN Digits,"Hind Siliguri"'; c.fillText(r.rank==1?"অভিনন্দন! ক্লাসে প্রথম 🎉":"পরিশ্রমের ফল ✨",W/2,1140);
-  c.fillStyle="#ffffffb0"; fitText(c,COACHING.address,W-100,24,500,'BN Digits,"Hind Siliguri"'); c.fillText(COACHING.address,W/2,1255);
-  c.font='500 24px BN Digits,"Hind Siliguri"'; c.fillText("📞 "+COACHING.phones,W/2,1295);
+  c.fillStyle="#fff"; c.font='600 34px BN Digits,"Noto Sans Bengali"'; c.fillText(r.rank==1?"অভিনন্দন! ক্লাসে প্রথম 🎉":"পরিশ্রমের ফল ✨",W/2,1140);
+  c.fillStyle="#ffffffb0"; fitText(c,COACHING.address,W-100,24,500,'BN Digits,"Noto Sans Bengali"'); c.fillText(COACHING.address,W/2,1255);
+  c.font='500 24px BN Digits,"Noto Sans Bengali"'; c.fillText("📞 "+COACHING.phones,W/2,1295);
   const blob = await new Promise(ok=>cv.toBlob(ok,"image/png"));
   const file = new File([blob], `Result-${ME.roll}-${r.exam_id}.png`, {type:"image/png"});
   if(navigator.canShare && navigator.canShare({files:[file]})){
@@ -3584,25 +3594,25 @@ async function drawReceipt(cv, p){
   c.fillStyle=g; c.fillRect(0,0,W,140); c.fillStyle="#f2b632"; c.fillRect(0,140,W,7);
   try{ const lg = await loadImg("icon-192.png"); c.save(); c.beginPath(); c.arc(92,70,46,0,Math.PI*2); c.fillStyle="#fff"; c.fill(); c.clip(); c.drawImage(lg,46,24,92,92); c.restore(); }catch(e){}
   c.fillStyle="#fff"; c.font='800 46px BN Digits,Poppins'; c.fillText(COACHING.name,160,72);
-  c.font='500 24px BN Digits,"Hind Siliguri"'; c.globalAlpha=.85; c.fillText("MONEY RECEIPT • টাকা প্রাপ্তির রসিদ",162,112); c.globalAlpha=1;
+  c.font='500 24px BN Digits,"Noto Sans Bengali"'; c.globalAlpha=.85; c.fillText("MONEY RECEIPT • টাকা প্রাপ্তির রসিদ",162,112); c.globalAlpha=1;
   c.textAlign="right"; c.font='700 24px BN Digits,Poppins'; c.fillText(p.receipt_no||"",W-40,66);
-  c.font='500 22px BN Digits,"Hind Siliguri"'; c.fillText(fmtDate(p.paid_on),W-40,104); c.textAlign="left";
+  c.font='500 22px BN Digits,"Noto Sans Bengali"'; c.fillText(fmtDate(p.paid_on),W-40,104); c.textAlign="left";
   let y=210;
   rows.forEach(([k,v])=>{
-    c.fillStyle="#6b7685"; c.font='500 25px BN Digits,"Hind Siliguri"'; c.fillText(k,50,y);
-    c.fillStyle="#1b2430"; fitText(c,String(v),W-260,30,600,'BN Digits,"Hind Siliguri"'); c.fillText(String(v),200,y);
+    c.fillStyle="#6b7685"; c.font='500 25px BN Digits,"Noto Sans Bengali"'; c.fillText(k,50,y);
+    c.fillStyle="#1b2430"; fitText(c,String(v),W-260,30,600,'BN Digits,"Noto Sans Bengali"'); c.fillText(String(v),200,y);
     c.strokeStyle="#e3e8ee"; c.lineWidth=2; c.beginPath(); c.moveTo(50,y+20); c.lineTo(W-50,y+20); c.stroke();
     y+=70;
   });
   c.fillStyle="#e8f6ef"; rr(c,50,y-8,430,110,20); c.fill();
-  c.fillStyle="#6b7685"; c.font='500 22px BN Digits,"Hind Siliguri"'; c.fillText("মোট পরিশোধ",74,y+26);
-  c.fillStyle="#0b3d2e"; c.font='800 48px BN Digits,"Hind Siliguri"'; c.fillText(tk(p.amount),74,y+80);
+  c.fillStyle="#6b7685"; c.font='500 22px BN Digits,"Noto Sans Bengali"'; c.fillText("মোট পরিশোধ",74,y+26);
+  c.fillStyle="#0b3d2e"; c.font='800 48px BN Digits,"Noto Sans Bengali"'; c.fillText(tk(p.amount),74,y+80);
   c.save(); c.translate(W-190,y+46); c.rotate(-0.12);
   c.strokeStyle="#1f9d6f"; c.lineWidth=5; rr(c,-140,-46,280,92,16); c.stroke();
   c.fillStyle="#1f9d6f"; c.textAlign="center"; c.font='800 34px BN Digits,Poppins'; c.fillText("PAID ✓",0,-2);
-  c.font='600 22px BN Digits,"Hind Siliguri"'; c.fillText("পরিশোধিত",0,32); c.restore();
+  c.font='600 22px BN Digits,"Noto Sans Bengali"'; c.fillText("পরিশোধিত",0,32); c.restore();
   c.fillStyle="#e8f6ef"; c.fillRect(0,H-64,W,64); c.fillStyle="#0b3d2e"; c.textAlign="left";
-  const foot = COACHING.address+"  •  "+COACHING.phones; fitText(c,foot,W-80,21,500,'BN Digits,"Hind Siliguri"'); c.fillText(foot,40,H-26);
+  const foot = COACHING.address+"  •  "+COACHING.phones; fitText(c,foot,W-80,21,500,'BN Digits,"Noto Sans Bengali"'); c.fillText(foot,40,H-26);
 }
 async function downloadReceipt(p){ const cv=document.createElement("canvas"); await drawReceipt(cv,p); cv.toBlob(b=>downloadBlob(b,"Receipt-"+p.receipt_no+".png"),"image/png"); }
 
@@ -5085,22 +5095,22 @@ async function exShareCard(){
   try{ const lg = await loadImg("icon-192.png"); c.save(); rr(c,W/2-60,48,120,120,30); c.clip(); c.drawImage(lg,W/2-60,48,120,120); c.restore(); }catch(err){}
   c.textAlign = "center"; c.fillStyle = "#fff"; c.font = '800 66px BN Digits,Poppins'; c.fillText(COACHING.name, W/2, 240);
   c.fillStyle = "#f2b632"; rr(c, W/2-210, 270, 420, 56, 28); c.fill();
-  c.fillStyle = "#3b2a00"; c.font = '700 30px BN Digits,"Hind Siliguri"'; c.fillText(e.audience==="free" ? "ফ্রি লাইভ এক্সাম" : "অনলাইন পরীক্ষা", W/2, 309);
-  c.fillStyle = "#fff"; fitText(c, e.title, W-140, 46, 700, 'BN Digits,"Hind Siliguri"'); c.fillText(e.title, W/2, 400);
-  if(e.subject){ c.fillStyle = "#ffffffcc"; fitText(c, e.subject, W-160, 32, 500, 'BN Digits,"Hind Siliguri"'); c.fillText(e.subject, W/2, 450); }
+  c.fillStyle = "#3b2a00"; c.font = '700 30px BN Digits,"Noto Sans Bengali"'; c.fillText(e.audience==="free" ? "ফ্রি লাইভ এক্সাম" : "অনলাইন পরীক্ষা", W/2, 309);
+  c.fillStyle = "#fff"; fitText(c, e.title, W-140, 46, 700, 'BN Digits,"Noto Sans Bengali"'); c.fillText(e.title, W/2, 400);
+  if(e.subject){ c.fillStyle = "#ffffffcc"; fitText(c, e.subject, W-160, 32, 500, 'BN Digits,"Noto Sans Bengali"'); c.fillText(e.subject, W/2, 450); }
   const st = r.me.kind === "stu" && ME && ME.roll === r.me.uid ? ME : {name:r.me.name};
   c.fillStyle = "#fff"; c.beginPath(); c.arc(W/2, 590, 98, 0, Math.PI*2); c.fill();
   await drawPhoto(c, W/2-90, 500, 180, true, st);
-  c.fillStyle = "#fff"; fitText(c, r.me.name, W-140, 54, 700, 'BN Digits,"Hind Siliguri"'); c.fillText(r.me.name, W/2, 750);
-  if(r.me.inst){ c.fillStyle = "#ffffffbb"; fitText(c, r.me.inst, W-160, 30, 500, 'BN Digits,"Hind Siliguri"'); c.fillText(r.me.inst, W/2, 798); }
+  c.fillStyle = "#fff"; fitText(c, r.me.name, W-140, 54, 700, 'BN Digits,"Noto Sans Bengali"'); c.fillText(r.me.name, W/2, 750);
+  if(r.me.inst){ c.fillStyle = "#ffffffbb"; fitText(c, r.me.inst, W-160, 30, 500, 'BN Digits,"Noto Sans Bengali"'); c.fillText(r.me.inst, W/2, 798); }
   c.fillStyle = "#fff"; rr(c, 100, 840, W-200, 270, 40); c.fill();
-  c.fillStyle = "#6b7685"; c.font = '600 30px BN Digits,"Hind Siliguri"'; c.fillText("প্রাপ্ত নম্বর", W/2-220, 905); c.fillText("মেরিট পজিশন", W/2+220, 905);
+  c.fillStyle = "#6b7685"; c.font = '600 30px BN Digits,"Noto Sans Bengali"'; c.fillText("প্রাপ্ত নম্বর", W/2-220, 905); c.fillText("মেরিট পজিশন", W/2+220, 905);
   c.fillStyle = "#0b3d2e"; c.font = '800 96px BN Digits,Poppins'; c.fillText(num(r.score), W/2-220, 1010); c.fillText("#"+r.rank, W/2+220, 1010);
-  c.fillStyle = "#6b7685"; c.font = '600 28px BN Digits,"Hind Siliguri"'; c.fillText("মোট "+num(e.total)+" এর মধ্যে", W/2-220, 1060); c.fillText(r.participants+" জনের মধ্যে", W/2+220, 1060);
+  c.fillStyle = "#6b7685"; c.font = '600 28px BN Digits,"Noto Sans Bengali"'; c.fillText("মোট "+num(e.total)+" এর মধ্যে", W/2-220, 1060); c.fillText(r.participants+" জনের মধ্যে", W/2+220, 1060);
   c.fillStyle = "#e3e8ee"; c.fillRect(W/2-2, 870, 4, 210);
-  c.fillStyle = "#fff"; c.font = '600 32px BN Digits,"Hind Siliguri"'; c.fillText(r.rank===1 ? "🏆 প্রথম স্থান! অভিনন্দন 🎉" : r.rank<=10 ? "🌟 টপ ১০-এ জায়গা করে নিয়েছি!" : "✨ নিজেকে যাচাই করলাম", W/2, 1180);
-  c.fillStyle = "#f2b632"; c.font = '700 30px BN Digits,"Hind Siliguri"'; c.fillText("তুমিও ফ্রি পরীক্ষা দাও 👉 bionerds.info.bd", W/2, 1260);
-  c.fillStyle = "#ffffffaa"; c.font = '500 24px BN Digits,"Hind Siliguri"'; c.fillText("📞 "+COACHING.phones, W/2, 1305);
+  c.fillStyle = "#fff"; c.font = '600 32px BN Digits,"Noto Sans Bengali"'; c.fillText(r.rank===1 ? "🏆 প্রথম স্থান! অভিনন্দন 🎉" : r.rank<=10 ? "🌟 টপ ১০-এ জায়গা করে নিয়েছি!" : "✨ নিজেকে যাচাই করলাম", W/2, 1180);
+  c.fillStyle = "#f2b632"; c.font = '700 30px BN Digits,"Noto Sans Bengali"'; c.fillText("তুমিও ফ্রি পরীক্ষা দাও 👉 bionerds.info.bd", W/2, 1260);
+  c.fillStyle = "#ffffffaa"; c.font = '500 24px BN Digits,"Noto Sans Bengali"'; c.fillText("📞 "+COACHING.phones, W/2, 1305);
   const blob = await new Promise(ok => cv.toBlob(ok, "image/png"));
   const file = new File([blob], "BIO-NERDS-Result-"+e.id+".png", {type:"image/png"});
   if(navigator.canShare && navigator.canShare({files:[file]})){
@@ -5157,10 +5167,10 @@ let AEX_TAB = "online";
 function aexGo(t, fn){ AEX_TAB = t; admExams(true); fn(); }
 function admExams(noBody){
   $("#admMain").innerHTML = `<div class="tabs" id="aexTabs">
-      <button data-t="who">👀 প্র্যাকটিস রিপোর্ট</button><button data-t="pr">🎯 প্র্যাকটিস ব্যাংক</button><button data-t="online">🖥️ অনলাইন MCQ</button><button data-t="cq">✍️ লিখিত (CQ)</button><button data-t="pkg">📦 প্যাকেজ</button><button data-t="offline">📄 অফলাইন রেজাল্ট</button><button data-t="ana">📊 অধ্যায় বিশ্লেষণ</button><button data-t="leads">👥 বাইরের স্টুডেন্ট</button></div>
+      <button data-t="who">👀 প্র্যাকটিস রিপোর্ট</button><button data-t="pr">🎯 প্র্যাকটিস ব্যাংক</button><button data-t="online">🖥️ অনলাইন MCQ</button><button data-t="cq">✍️ লিখিত (CQ)</button><button data-t="pkg">📦 প্যাকেজ</button><button data-t="offline">📄 অফলাইন রেজাল্ট</button><button data-t="bim">📊 দ্বি-মাসিক রিপোর্ট</button><button data-t="ana">📊 অধ্যায় বিশ্লেষণ</button><button data-t="leads">👥 বাইরের স্টুডেন্ট</button></div>
     <div id="aexBody"></div>`;
   document.querySelectorAll("#aexTabs button").forEach(b => { b.classList.toggle("on", b.dataset.t===AEX_TAB); b.onclick = () => { AEX_TAB = b.dataset.t; admExams(); }; });
-  if(!noBody) ({online:oeAdm, cq:cqAdm, pkg:pkgAdm, pr:prAdm, who:prWho, offline:admOffline, ana:admAna, leads:oeLeads})[AEX_TAB]();
+  if(!noBody) ({online:oeAdm, cq:cqAdm, pkg:pkgAdm, pr:prAdm, who:prWho, offline:admOffline, ana:admAna, bim:()=>admBim(), leads:oeLeads})[AEX_TAB]();
 }
 const OE_ST = {draft:'<span class="chip" style="background:#eef1f4;color:var(--mute)">📝 খসড়া</span>', upcoming:'<span class="chip warn">⏳ আসছে</span>',
   live:'<span class="live-pill"><i></i>লাইভ</span>', ended:'<span class="chip">✅ শেষ</span>'};
@@ -7526,6 +7536,153 @@ else if (EX_HASH && configured()) openExams(EX_HASH[1] ? +EX_HASH[1] : null);
 else if (TOKEN && configured()) start(); else show("homeView");
 window.addEventListener("hashchange", () => { const dq = location.hash.match(/^#dq(?:=(HSC|SSC))?/i); if(dq){ if(dq[1]) DQ_LV = dq[1].toUpperCase(); DQ_SCROLL = true; show("homeView"); return; } });
 window.addEventListener("hashchange", () => { if(/^#dq/i.test(location.hash)) return; const m = location.hash.match(/exam=(\d+)/), q = location.hash.match(/cq=(\d+)/), k = location.hash.match(/pkg=(\d+)/); const f = location.hash.match(/^#free(?:=([A-Za-z]+))?/); if(f) openFreeLib(f[1] ? f[1].toUpperCase() : null); else if(k) pkgOpen(+k[1]); else if(m) openExams(+m[1]); else if(q) openExams("q" + q[1]); });
+
+/* ================================================================
+   📊 দ্বি-মাসিক রিপোর্ট (bimonthly.sql) — স্টুডেন্ট নিজেরটা, অ্যাডমিন ব্যাচের সবার
+   সংখ্যা ইংরেজি অঙ্কে (১/৯ গুলিয়ে না যায়), মেধাক্রম অভিভাবক/স্টুডেন্টকে দেখায় না
+   ================================================================ */
+const BIM_MON = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+const bimLabel = s => { const [y, m] = String(s).split("-").map(Number); return BIM_MON[m - 1] + "–" + BIM_MON[m] + " " + y; };
+const bimN = v => (v === null || v === undefined) ? "—" : (+v % 1 ? String(+(+v).toFixed(2)) : String(+v));
+const bimDate = d => { const x = new Date(d + "T00:00:00"); return x.getDate() + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][x.getMonth()]; };
+const bimShort = t => String(t).replace(/Zoology\s*/i, "Zoo ").replace(/Botany\s*/i, "Bot ").replace(/Quiz\s*/i, "Q").replace(/Mega Exam\s*/i, "Mega ").replace(/Grasshopper/i, "Grass.").replace(/\s*\((CQ)\)/i, " CQ").slice(0, 14);
+const bimPct = (m, t) => t ? m / t * 100 : 0;
+function bimCell(e, st){
+  const m = st.m[String(e.id)];
+  if(m !== undefined && m !== null) return {m, pass: bimPct(m, e.total) >= 40};
+  return {m: null, pre: (st.pre || []).includes(e.id)};
+}
+function bimBest(rep, st){ let b = null; rep.exams.forEach(e => { const m = st.m[String(e.id)]; if(m != null && (b === null || bimPct(m, e.total) > bimPct(b.m, b.t))) b = {m, t: e.total}; }); return b; }
+/* গ্রাফ (SVG): নিজের নম্বর % + ব্যাচের গড় % + পাস লাইন */
+function bimChart(rep, st){
+  const ex = rep.exams, n = ex.length; if(!n) return "";
+  const W = 720, H = 250, L = 40, R = 14, T = 24, B = 40, pw = W - L - R, ph = H - T - B;
+  const X = i => L + pw * (i + .5) / n, Y = v => T + ph * (1 - Math.max(0, Math.min(100, v)) / 100);
+  let g = "";
+  [0, 20, 40, 60, 80, 100].forEach(v => { g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 40 ? "#e8a33a" : "#e3e7e4"}" stroke-width="${v === 40 ? 1.6 : 1}" ${v === 40 ? 'stroke-dasharray="6 4"' : ""}/><text x="${L - 7}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#7b8780">${v}</text>`; });
+  g += `<text x="${W - R}" y="${Y(40) - 5}" text-anchor="end" font-size="11" fill="#b45309">পাস 40%</text>`;
+  g += `<polyline points="${ex.map((e, i) => X(i) + "," + Y(bimPct(+e.avg || 0, e.total))).join(" ")}" fill="none" stroke="#9aa7b4" stroke-width="2" stroke-dasharray="5 4"/>`;
+  const pts = ex.map((e, i) => [i, bimCell(e, st)]).filter(p => p[1].m !== null);
+  if(pts.length > 1) g += `<polyline points="${pts.map(([i, c]) => X(i) + "," + Y(bimPct(c.m, ex[i].total))).join(" ")}" fill="none" stroke="#0e3b2e" stroke-width="3" stroke-linejoin="round"/>`;
+  pts.forEach(([i, c]) => { const col = c.pass ? "#0e3b2e" : "#c2410c", y = Y(bimPct(c.m, ex[i].total));
+    g += `<circle cx="${X(i)}" cy="${y}" r="5.5" fill="#fff" stroke="${col}" stroke-width="3"/><text x="${X(i)}" y="${y - 11}" text-anchor="middle" font-size="13" font-weight="700" fill="${col}">${bimN(c.m)}</text>`; });
+  ex.forEach((e, i) => { g += `<text x="${X(i)}" y="${H - B + 20}" text-anchor="middle" font-size="11.5" fill="#4b5a52">${esc(bimShort(e.title))}</text>`;
+    const c = bimCell(e, st); if(c.m === null) g += `<text x="${X(i)}" y="${Y(0) - 8}" text-anchor="middle" font-size="11" fill="#9aa59f">${c.pre ? "ভর্তির আগে" : "অনুপস্থিত"}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${g}</svg>`;
+}
+/* রিপোর্টের HTML (স্টুডেন্ট ও অ্যাডমিন দুই জায়গাতেই) */
+function bimHtml(rep, st){
+  const best = bimBest(rep, st);
+  const rows = rep.exams.map(e => { const c = bimCell(e, st);
+    const res = c.m !== null ? (c.pass ? '<b style="color:#15803d">পাস</b>' : '<b style="color:#c2410c">ফেল</b>') : `<span class="muted">${c.pre ? "ভর্তির আগে" : "অনুপস্থিত"}</span>`;
+    return `<tr><td style="text-align:left"><b>${esc(e.title)}</b><div class="muted" style="font-size:12px">${esc(e.subject || "")}</div></td><td>${bimDate(e.date)}</td>
+      <td>${c.m !== null ? `<b style="font-size:16px">${bimN(c.m)}</b><span class="muted" style="font-size:11px">/${bimN(e.total)}</span>` : "—"}</td><td>${bimN(e.hi)}</td><td>${bimN(e.avg)}</td><td>${res}</td></tr>`; }).join("");
+  return `<div class="bim-st"><div><b>${st.taken}/${st.eligible}</b><span>পরীক্ষা দিয়েছে</span></div><div><b>${st.passed}</b><span>পাস করেছে</span></div>
+      <div><b>${st.avg != null ? bimN(st.avg) + "%" : "—"}</b><span>গড় নম্বর</span></div><div><b>${best ? bimN(best.m) : "—"}</b><span>সর্বোচ্চ পেয়েছে</span></div></div>
+    <div class="card" style="padding:10px 10px 6px"><div class="row between" style="font-size:13px;margin:0 4px 4px"><b>📈 নম্বরের গ্রাফ</b>
+      <span class="muted"><i class="bim-l"></i>নিজের <i class="bim-l d"></i>ব্যাচের গড়</span></div>${bimChart(rep, st)}</div>
+    <div class="card" style="padding:0;overflow-x:auto"><table class="bim-t"><thead><tr><th style="text-align:left">পরীক্ষা</th><th>তারিখ</th><th>নম্বর</th><th>ব্যাচের সর্বোচ্চ</th><th>ব্যাচের গড়</th><th>ফলাফল</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="muted" style="font-size:12.5px;margin:2px 4px 10px">পাস নম্বর 40% · এই দুই মাসে মোট প্রাপ্ত নম্বর: <b>${bimN(st.total)}</b></div>`;
+}
+/* অভিভাবকের WhatsApp মেসেজ (মেধাক্রম ছাড়া) */
+function bimMsg(rep, st){
+  const lines = rep.exams.map(e => { const c = bimCell(e, st);
+    return "• " + e.title + ": " + (c.m !== null ? bimN(c.m) + "/" + bimN(e.total) + (c.pass ? " ✅" : " ❌") + " (সর্বোচ্চ " + bimN(e.hi) + ")" : (c.pre ? "ভর্তির আগে" : "অনুপস্থিত")); });
+  return `আসসালামু আলাইকুম।\n*BIO NERDS — ${bimLabel(rep.start)} দ্বি-মাসিক রিপোর্ট*\n\nনাম: ${st.name} (রোল ${st.roll})\nব্যাচ: ${rep.batch}\n` +
+    `পরীক্ষা দিয়েছে: ${st.taken}/${st.eligible} · পাস: ${st.passed}\nগড় নম্বর: ${st.avg != null ? bimN(st.avg) + "%" : "—"}\n\n${lines.join("\n")}\n\n` +
+    `গ্রাফসহ পুরো রিপোর্ট দেখা যাবে ${SITE_URL.replace(/^https?:\/\//, "")}-এ স্টুডেন্টের আইডিতে লগইন করে (📊 দ্বি-মাসিক রিপোর্ট)।\n— ${COACHING.name}`;
+}
+/* ডাউনলোডের ছবি (canvas, A4 মাপের অনুপাতে) */
+async function bimImage(rep, st){
+  try{ await Promise.all([document.fonts.load('700 30px "Noto Sans Bengali"'), document.fonts.load('400 30px "Noto Sans Bengali"'), document.fonts.load('800 30px Poppins')]); }catch(e){}
+  const W = 1240, ex = rep.exams, rowH = 64, H = 640 + ex.length * rowH + 580;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H; const c = cv.getContext("2d");
+  const BN = (w, s) => `${w} ${s}px Poppins,"Noto Sans Bengali",sans-serif`;
+  const txt = (t, x, y, f, col, al) => { c.font = f; c.fillStyle = col || "#14241c"; c.textAlign = al || "left"; c.fillText(t, x, y); };
+  c.fillStyle = "#fff"; c.fillRect(0, 0, W, H);
+  txt("BIO NERDS", 70, 110, BN(800, 48), "#0e3b2e"); txt("SEEK FOR KNOWLEDGE", 72, 142, BN(400, 17), "#5b7a6c");
+  c.strokeStyle = "#b7791f"; c.lineWidth = 3; c.beginPath(); c.roundRect(W - 330, 72, 260, 60, 30); c.stroke(); txt(rep.batch + " Biology", W - 200, 112, BN(700, 24), "#92400e", "center");
+  c.fillStyle = "#0e3b2e"; c.beginPath(); c.roundRect(70, 175, W - 140, 90, 18); c.fill();
+  txt("দ্বি-মাসিক রেজাল্ট রিপোর্ট", 105, 233, BN(700, 36), "#fff"); txt(bimLabel(rep.start), W - 105, 233, BN(700, 26), "#facc15", "right");
+  c.strokeStyle = "#d5e3db"; c.lineWidth = 2; c.beginPath(); c.roundRect(70, 290, W - 140, 100, 16); c.stroke();
+  txt("শিক্ষার্থীর নাম", 100, 326, BN(400, 20), "#5b7a6c"); txt(st.name, 100, 368, BN(700, 32));
+  txt("রোল", W - 100, 326, BN(400, 20), "#5b7a6c", "right"); txt(st.roll, W - 100, 368, BN(700, 32), null, "right");
+  const best = bimBest(rep, st), boxes = [[st.taken + "/" + st.eligible, "পরীক্ষা দিয়েছে"], [String(st.passed), "পাস করেছে"], [st.avg != null ? bimN(st.avg) + "%" : "—", "গড় নম্বর"], [best ? bimN(best.m) : "—", "সর্বোচ্চ পেয়েছে"]];
+  const bw = (W - 140 - 3 * 18) / 4;
+  boxes.forEach((b, i) => { const x = 70 + i * (bw + 18); c.fillStyle = "#eef6f1"; c.beginPath(); c.roundRect(x, 412, bw, 110, 14); c.fill();
+    txt(b[0], x + bw / 2, 467, BN(800, 38), "#0e3b2e", "center"); txt(b[1], x + bw / 2, 504, BN(400, 20), "#3f5f52", "center"); });
+  const cols = [[90, "পরীক্ষা", "left"], [560, "তারিখ", "center"], [690, "নম্বর", "center"], [830, "সর্বোচ্চ", "center"], [960, "গড়", "center"], [1090, "ফলাফল", "center"]];
+  let y = 545; c.fillStyle = "#0e3b2e"; c.fillRect(70, y, W - 140, 52); cols.forEach(k => txt(k[1], k[0], y + 34, BN(700, 19), "#fff", k[2])); y += 52;
+  ex.forEach((e, i) => { const cl = bimCell(e, st); if(i % 2) { c.fillStyle = "#f6faf7"; c.fillRect(70, y, W - 140, rowH); }
+    txt(e.title.length > 34 ? e.title.slice(0, 33) + "…" : e.title, 90, y + 40, BN(700, 21)); txt(bimDate(e.date), 560, y + 40, BN(400, 20), "#3f5f52", "center");
+    txt(cl.m !== null ? bimN(cl.m) : "—", 690, y + 41, BN(800, 25), null, "center"); txt(bimN(e.hi), 830, y + 40, BN(400, 20), "#3f5f52", "center"); txt(bimN(e.avg), 960, y + 40, BN(400, 20), "#3f5f52", "center");
+    txt(cl.m !== null ? (cl.pass ? "পাস" : "ফেল") : (cl.pre ? "ভর্তির আগে" : "অনুপস্থিত"), 1090, y + 40, BN(700, 20), cl.m !== null ? (cl.pass ? "#15803d" : "#c2410c") : "#9aa59f", "center");
+    c.strokeStyle = "#e2ebe6"; c.lineWidth = 1; c.beginPath(); c.moveTo(70, y + rowH); c.lineTo(W - 70, y + rowH); c.stroke(); y += rowH; });
+  y += 30; txt("📈 নম্বরের গ্রাফ (% হিসেবে) — সবুজ: নিজের নম্বর · ধূসর: ব্যাচের গড়", 70, y, BN(700, 20)); y += 15;
+  const svg = bimChart(rep, st).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" font-family="Poppins,Noto Sans Bengali,sans-serif" ');
+  await new Promise(res => { const im = new Image(); im.onload = () => { c.drawImage(im, 70, y, W - 140, (W - 140) * 250 / 720); res(); }; im.onerror = res; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
+  y += (W - 140) * 250 / 720 + 30;
+  txt("প্রতিটি পরীক্ষায় পাস নম্বর 40% · এই দুই মাসে মোট প্রাপ্ত নম্বর: " + bimN(st.total), 70, y, BN(400, 19), "#3f5f52");
+  c.fillStyle = "#0e3b2e"; c.fillRect(0, H - 70, W, 70); txt(COACHING.address || "", 70, H - 28, BN(400, 18), "#d1fae5"); txt(COACHING.phones || "", W - 70, H - 28, BN(400, 18), "#d1fae5", "right");
+  return cv;
+}
+async function bimDownload(rep, st){ const cv = await bimImage(rep, st); cv.toBlob(b => downloadBlob(b, "Report-" + st.roll + "-" + rep.start + ".png"), "image/png"); }
+
+/* ---------- স্টুডেন্ট ---------- */
+let BIM_ME = null;
+async function stuBim(start){
+  $("#stuMain").innerHTML = `<button class="btn sm ghost" style="width:auto;margin:0 0 6px" onclick="stuTab('results')">← রেজাল্ট</button><div class="sec-title">📊 দ্বি-মাসিক রিপোর্ট</div><div id="bimBox"><div class="spin"></div></div>`;
+  try{
+    const r = await rpc("my_bimonthly", {p_token: TOKEN, p_start: start || null}); BIM_ME = r;
+    const box = $("#bimBox"); if(!box) return;
+    if(!r.report || !r.report.me){ box.innerHTML = '<div class="card muted">এই সময়ে এখনো তোমার কোনো পরীক্ষার রেজাল্ট নেই।</div>' + bimPerSel(r, "stuBim"); return; }
+    box.innerHTML = bimPerSel(r, "stuBim") + bimHtml(r.report, r.report.me) +
+      `<button class="btn" onclick="bimDownload(BIM_ME.report, BIM_ME.report.me)">⬇️ রিপোর্টের ছবি ডাউনলোড (অভিভাবককে পাঠাও)</button>`;
+  }catch(e){ const b = $("#bimBox"); if(b) b.innerHTML = '<div class="err">' + esc(e.message) + '</div>'; }
+}
+function bimPerSel(r, fn){
+  if(!r.periods || r.periods.length < 2) return r.report ? `<div class="chip" style="margin-bottom:10px">${bimLabel(r.report.start)}</div>` : "";
+  return `<div class="tabs" style="margin-bottom:10px">${r.periods.map(p => `<button class="${r.report && r.report.start === p ? "on" : ""}" onclick="${fn}('${p}')">${bimLabel(p)}</button>`).join("")}</div>`;
+}
+
+/* ---------- অ্যাডমিন ---------- */
+let BIM_B = null, BIM_A = null;
+async function admBim(start){
+  const bs = COACHING.batches; if(!bs.includes(BIM_B)) BIM_B = bs[0];
+  $("#aexBody").innerHTML = `<div class="card" style="padding:12px 14px"><b>📊 দ্বি-মাসিক রিপোর্ট</b>
+      <div class="muted" style="font-size:13px">প্রতি দুই মাসের (জানু–ফেব্রু, মার্চ–এপ্রিল…) সব পরীক্ষা মিলিয়ে প্রত্যেকের রিপোর্ট। নামে চাপ দিলে তার রিপোর্ট, ছবি ডাউনলোড আর অভিভাবককে WhatsApp। স্টুডেন্টরাও নিজের রিপোর্ট পোর্টালের রেজাল্ট ট্যাবে দেখে (মেধাক্রম ছাড়া)।</div></div>
+    <div class="tabs" id="bimBt">${bs.map(b => `<button class="${b === BIM_B ? "on" : ""}" data-b="${esc(b)}">${esc(b)}</button>`).join("")}</div><div id="bimA"><div class="spin"></div></div>`;
+  document.querySelectorAll("#bimBt button").forEach(b => b.onclick = () => { BIM_B = b.dataset.b; admBim(); });
+  try{
+    const r = await rpc("admin_bimonthly", {p_token: TOKEN, p_batch: BIM_B, p_start: start || null}); BIM_A = r;
+    const box = $("#bimA"); if(!box) return;
+    if(!r.report){ box.innerHTML = '<div class="card muted">এই ব্যাচের কোনো পরীক্ষা নেই।</div>'; return; }
+    const rep = r.report, st = rep.students;
+    if(!st.length){ box.innerHTML = bimPerSel(r, "admBim") + '<div class="card muted">এই সময়ে কোনো রেজাল্ট নেই।</div>'; return; }
+    const top = st.slice(0, 3).map((s, i) => `<div class="bim-pod p${i + 1}" onclick="bimOpen('${s.roll}')"><span>${["1st","2nd","3rd"][i]}</span><b>${esc(s.name)}</b><small>রোল ${s.roll} · মোট ${bimN(s.total)} · গড় ${bimN(s.avg)}%</small></div>`).join("");
+    box.innerHTML = bimPerSel(r, "admBim") + `<div class="bim-pods">${top}</div>
+      <div class="card" style="padding:0;overflow-x:auto"><table class="bim-t bim-all"><thead><tr><th>#</th><th style="text-align:left">নাম</th>${rep.exams.map(e => `<th title="${esc(e.title)}">${esc(bimShort(e.title))}<div style="font-weight:400;font-size:10.5px;opacity:.8">${bimDate(e.date)}</div></th>`).join("")}<th>পরীক্ষা</th><th>পাস</th><th>মোট</th><th>গড়%</th></tr></thead>
+      <tbody>${st.map((s, i) => `<tr onclick="bimOpen('${s.roll}')" style="cursor:pointer"><td><b>${i + 1}</b></td><td style="text-align:left;white-space:nowrap"><b>${esc(s.name)}</b><div class="muted" style="font-size:11.5px">${s.roll}</div></td>
+        ${rep.exams.map(e => { const c = bimCell(e, s); return c.m !== null ? `<td style="${c.pass ? "" : "color:#c2410c;font-weight:700"}">${bimN(c.m)}</td>` : `<td class="muted">—</td>`; }).join("")}
+        <td>${s.taken}/${s.eligible}</td><td>${s.passed}</td><td><b>${bimN(s.total)}</b></td><td>${bimN(s.avg)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="muted" style="font-size:12.5px;margin:0 4px 8px">মেধাক্রম মোট নম্বর (%) অনুযায়ী, না দেওয়া পরীক্ষা = 0 · লাল = 40%-এর নিচে · — = দেয়নি</div>
+      <button class="btn sec" onclick="bimCopy()">📋 সবার রিপোর্টের লেখা কপি</button>`;
+  }catch(e){ const b = $("#bimA"); if(b) b.innerHTML = '<div class="err">' + esc(e.message) + '<br>bimonthly.sql চালানো হয়েছে তো?</div>'; }
+}
+function bimOpen(roll){
+  const rep = BIM_A.report, st = rep.students.find(s => s.roll === roll); if(!st) return;
+  const msg = bimMsg(rep, st), nums = [["বাবা", st.father_phone], ["মা", st.mother_phone], ["স্টুডেন্ট", st.phone]].filter(x => x[1]);
+  const seen = new Set(), wa = nums.filter(x => { const d = String(x[1]).replace(/\D/g, "").slice(-10); if(seen.has(d)) return false; seen.add(d); return true; });
+  sheet(`<div class="row between"><div><b style="font-size:18px">${esc(st.name)}</b><div class="muted">রোল ${st.roll} · ${esc(rep.batch)} · ${bimLabel(rep.start)}</div></div><button class="btn sm ghost" style="width:auto" onclick="closeSheet()">✕</button></div>
+    <div style="margin-top:10px">${bimHtml(rep, st)}</div>
+    <button class="btn" onclick="bimDownload(BIM_A.report, BIM_A.report.students.find(s=>s.roll==='${st.roll}'))">⬇️ রিপোর্টের ছবি ডাউনলোড</button>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${wa.length ? wa.map(x => `<a class="wa" style="flex:1;text-align:center" target="_blank" rel="noopener" href="${waLink(x[1], msg)}">📲 ${x[0]}কে WhatsApp</a>`).join("") : '<div class="muted">কোনো ফোন নম্বর নেই।</div>'}</div>
+    <div class="muted" style="font-size:12px;margin-top:6px">আগে ছবিটা ডাউনলোড করো, তারপর WhatsApp-এ লেখার সাথে ছবিটাও পাঠাও।</div>`);
+}
+function bimCopy(){
+  const rep = BIM_A.report, t = rep.students.map(s => bimMsg(rep, s)).join("\n\n——————\n\n");
+  navigator.clipboard.writeText(t).then(() => toast("কপি হয়েছে ✅")).catch(() => toast("কপি হয়নি"));
+}
 </script>
 <div id="printArea"></div>
 </body>
