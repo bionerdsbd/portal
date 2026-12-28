@@ -7626,6 +7626,15 @@ async function bimImage(rep, st){
   c.fillStyle = "#0e3b2e"; c.fillRect(0, H - 70, W, 70); txt(COACHING.address || "", 70, H - 28, BN(400, 18), "#d1fae5"); txt(COACHING.phones || "", W - 70, H - 28, BN(400, 18), "#d1fae5", "right");
   return cv;
 }
+/* 📤 ফোনের শেয়ার মেনু দিয়ে ছবি + লেখা একসাথে (WhatsApp বেছে নিলেই চলে) */
+async function bimShare(rep, st){
+  toast("ছবি তৈরি হচ্ছে…", 1500);
+  const cv = await bimImage(rep, st), name = "Report-" + st.roll + "-" + rep.start + ".png";
+  const blob = await new Promise(r => cv.toBlob(r, "image/png")), file = new File([blob], name, {type: "image/png"}), text = bimMsg(rep, st);
+  if(navigator.canShare && navigator.canShare({files: [file]})){
+    try{ await navigator.share({files: [file], text}); }catch(e){ if(e.name !== "AbortError") toast("শেয়ার হয়নি: " + e.message); }
+  } else { downloadBlob(blob, name); try{ await navigator.clipboard.writeText(text); toast("এই ফোন/ব্রাউজারে সরাসরি শেয়ার হয় না — ছবি ডাউনলোড আর লেখা কপি হয়েছে", 4000); }catch(e){} }
+}
 async function bimDownload(rep, st){ const cv = await bimImage(rep, st); cv.toBlob(b => downloadBlob(b, "Report-" + st.roll + "-" + rep.start + ".png"), "image/png"); }
 
 /* ---------- স্টুডেন্ট ---------- */
@@ -7637,7 +7646,7 @@ async function stuBim(start){
     const box = $("#bimBox"); if(!box) return;
     if(!r.report || !r.report.me){ box.innerHTML = '<div class="card muted">এই সময়ে এখনো তোমার কোনো পরীক্ষার রেজাল্ট নেই।</div>' + bimPerSel(r, "stuBim"); return; }
     box.innerHTML = bimPerSel(r, "stuBim") + bimHtml(r.report, r.report.me) +
-      `<button class="btn" onclick="bimDownload(BIM_ME.report, BIM_ME.report.me)">⬇️ রিপোর্টের ছবি ডাউনলোড (অভিভাবককে পাঠাও)</button>`;
+      `<button class="btn" onclick="bimShare(BIM_ME.report, BIM_ME.report.me)">📤 অভিভাবককে পাঠাও (শেয়ার)</button><button class="btn sec" onclick="bimDownload(BIM_ME.report, BIM_ME.report.me)">⬇️ ছবি ডাউনলোড</button>`;
   }catch(e){ const b = $("#bimBox"); if(b) b.innerHTML = '<div class="err">' + esc(e.message) + '</div>'; }
 }
 function bimPerSel(r, fn){
@@ -7675,9 +7684,12 @@ function bimOpen(roll){
   const seen = new Set(), wa = nums.filter(x => { const d = String(x[1]).replace(/\D/g, "").slice(-10); if(seen.has(d)) return false; seen.add(d); return true; });
   sheet(`<div class="row between"><div><b style="font-size:18px">${esc(st.name)}</b><div class="muted">রোল ${st.roll} · ${esc(rep.batch)} · ${bimLabel(rep.start)}</div></div><button class="btn sm ghost" style="width:auto" onclick="closeSheet()">✕</button></div>
     <div style="margin-top:10px">${bimHtml(rep, st)}</div>
-    <button class="btn" onclick="bimDownload(BIM_A.report, BIM_A.report.students.find(s=>s.roll==='${st.roll}'))">⬇️ রিপোর্টের ছবি ডাউনলোড</button>
+    <button class="btn" onclick="bimShare(BIM_A.report, BIM_A.report.students.find(s=>s.roll==='${st.roll}'))">📤 ছবি + লেখা শেয়ার (WhatsApp-এ অভিভাবককে)</button>
+    <div class="muted" style="font-size:12px;margin:4px 2px 8px">শেয়ার মেনুতে WhatsApp → অভিভাবকের চ্যাট বাছো। অভিভাবকের নম্বর: ${wa.length ? wa.map(x => x[0] + " " + esc(x[1])).join(" · ") : "নেই"}</div>
+    <button class="btn sec" onclick="bimDownload(BIM_A.report, BIM_A.report.students.find(s=>s.roll==='${st.roll}'))">⬇️ শুধু ছবি ডাউনলোড</button>
+    ${(() => { const L = rep.students, i = L.findIndex(s => s.roll === st.roll); return i < L.length - 1 ? `<button class="btn sec" onclick="bimOpen('${L[i + 1].roll}')">পরের জন → ${esc(L[i + 1].name)}</button>` : ""; })()}
     <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${wa.length ? wa.map(x => `<a class="wa" style="flex:1;text-align:center" target="_blank" rel="noopener" href="${waLink(x[1], msg)}">📲 ${x[0]}কে WhatsApp</a>`).join("") : '<div class="muted">কোনো ফোন নম্বর নেই।</div>'}</div>
-    <div class="muted" style="font-size:12px;margin-top:6px">আগে ছবিটা ডাউনলোড করো, তারপর WhatsApp-এ লেখার সাথে ছবিটাও পাঠাও।</div>`);
+    <div class="muted" style="font-size:12px;margin-top:6px">সবুজ WhatsApp বোতামগুলো শুধু লেখা পাঠায়; ছবিসহ পাঠাতে 📤 শেয়ার ব্যবহার করো।</div>`);
 }
 function bimCopy(){
   const rep = BIM_A.report, t = rep.students.map(s => bimMsg(rep, s)).join("\n\n——————\n\n");
